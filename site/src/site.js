@@ -29,3 +29,13 @@ for (const block of document.querySelectorAll('[data-collapsible]')) {
   });
   block.after(toggle);
 }
+
+if ('IntersectionObserver' in window) {
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting);
+    },
+    { rootMargin: '-10% 0px -10% 0px', threshold: 0.5 },
+  );
+  for (const figure of document.querySelectorAll('.art')) watcher.observe(figure);
+}

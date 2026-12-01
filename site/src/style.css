@@ -221,15 +221,15 @@ code, pre, kbd { font-family: var(--mono); }
 @media (prefers-reduced-motion: no-preference) {
   .art-blink { transform-box: fill-box; transform-origin: center; animation: art-blink 5s infinite; }
   .art-pop { transform-box: fill-box; transform-origin: center; }
-  .row:hover .art-flow, .row:focus-within .art-flow, .detail-main .art-flow { animation: art-flow 0.9s linear infinite; }
-  .row:hover .art-scan, .row:focus-within .art-scan, .detail-main .art-scan { animation: art-scan 2.8s ease-in-out infinite alternate; }
-  .row:hover .art-pulse, .row:focus-within .art-pulse, .detail-main .art-pulse { animation: art-pulse 1.4s ease-in-out infinite alternate; }
-  .row:hover .art-pop, .row:focus-within .art-pop, .detail-main .art-pop { animation: art-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  .art.in-view .art-flow { animation: art-flow 0.9s linear infinite; }
+  .art.in-view .art-scan { animation: art-scan 2.8s ease-in-out infinite alternate; }
+  .art.in-view .art-pulse { animation: art-pulse 1.4s ease-in-out infinite alternate; }
+  .art.in-view .art-pop { animation: art-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .art-rock, .art-bob { transform-box: fill-box; transform-origin: center; }
-  .row:hover .art-rock, .row:focus-within .art-rock, .detail-main .art-rock { animation: art-rock 2.6s ease-in-out infinite alternate; }
-  .row:hover .art-bob, .row:focus-within .art-bob, .detail-main .art-bob { animation: art-bob 1.8s ease-in-out infinite alternate; }
+  .art.in-view .art-rock { animation: art-rock 2.6s ease-in-out infinite alternate; }
+  .art.in-view .art-bob { animation: art-bob 1.8s ease-in-out infinite alternate; }
 }
 @keyframes art-rock { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 @keyframes art-bob { from { transform: translate(0, 0) rotate(-1.5deg); } to { transform: translate(3px, -2px) rotate(1.5deg); } }
