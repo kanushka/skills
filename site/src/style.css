@@ -250,6 +250,7 @@ code, pre, kbd { font-family: var(--mono); }
 .bundle-skills a:hover { text-decoration: underline; }
 .row-bundle .row-purpose p { margin: 0; }
 .part-of { color: var(--muted); }
+.cmd-alt { color: var(--muted); margin: 16px 0 8px; }
 .part-of a { color: var(--accent); }
 
 .art-story { position: relative; }

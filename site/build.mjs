@@ -194,6 +194,23 @@ const cmd = (text, { oneLine = false } = {}) => `
   <button class="cmd-copy" type="button" data-copy="${esc(text.replace(/\s*\\\n\s*/g, ' '))}">Copy</button>
 </div>`;
 
+const plugins = JSON.parse(read('.claude-plugin', 'marketplace.json')).plugins.map((p) => ({
+  name: p.name,
+  skills: p.skills.map((x) => path.posix.basename(x)),
+}));
+const pluginFor = (names) =>
+  plugins.find((p) => names.every((n) => p.skills.includes(n)) && p.skills.length === names.length) ??
+  (names.length === 1 ? plugins.find((p) => p.skills.includes(names[0])) : undefined);
+
+function pluginInstall(names) {
+  const p = pluginFor(names);
+  if (!p) return '';
+  const others = p.skills.filter((n) => !names.includes(n));
+  const note = others.length ? `, which also installs ${others.map((n) => `<code>${n}</code>`).join(', ')}` : '';
+  return `<p class="cmd-alt">Or in Claude Code, as the <code>${p.name}</code> plugin${note}:</p>
+${cmd(`claude plugin install ${p.name} --marketplace ${REPO}`)}`;
+}
+
 const badge = (s) => (s.experimental ? ' <span class="badge">Experimental</span>' : '');
 
 function page({ title, description, urlPath, body }) {
@@ -289,6 +306,7 @@ function groupPage(g) {
   <section class="group-install" aria-labelledby="install-h">
     <h2 class="label" id="install-h">Install all ${g.skills.length}</h2>
     ${cmd(g.install)}
+    ${pluginInstall(g.skills.map((s) => s.name))}
     ${req ? `<div class="prose">${render(req.tokens, doc.links, { fromDir: doc.fromDir })}</div>` : ''}
   </section>
   <h2 class="label voyage-label">How to use each skill</h2>
@@ -376,7 +394,7 @@ function skillPage(s) {
       ${
         s.group.url
           ? `<p class="part-of">Part of <a href="${s.group.url}">${esc(s.group.title)}</a>: install all ${s.group.skills.length} skills together, and see how they work as one.</p>`
-          : cmd(s.install)
+          : cmd(s.install) + pluginInstall([s.name])
       }
     </section>
     ${
