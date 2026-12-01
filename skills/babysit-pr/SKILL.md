@@ -17,7 +17,7 @@ skill is a loop: run it until a pass makes no commit and no reply.
 ## Arguments
 
 `/babysit-pr #4` names the PR. Bare `/babysit-pr` infers it from the current
-branch with `gh pr view --repo <o/r> --json number,url`, and asks the user when
+branch with `gh pr view --json number,url`, and asks the user when
 that comes back empty.
 
 **Repo:** an explicit `repo:owner/name`, else the repo in a full PR URL, else
@@ -31,13 +31,15 @@ for the last-word test.
 
 ```sh
 # Inline threads — the primary unit of work
-gh api graphql -f query='
-{ repository(owner:"<owner>", name:"<repo>") { pullRequest(number:<n>) {
-    reviewThreads(first:100) { nodes { isResolved isOutdated path line
-      comments(first:50) { nodes { databaseId author{login} body } } } } } } }'
+gh api graphql --paginate -f query='
+query($endCursor: String) { repository(owner:"<owner>", name:"<repo>") { pullRequest(number:<n>) {
+    reviewThreads(first:100, after:$endCursor) { pageInfo { hasNextPage endCursor }
+      nodes { isResolved isOutdated path line
+        root: comments(first:1) { nodes { databaseId } }
+        comments(last:50) { nodes { databaseId author{login} body } } } } } } }'
 
 # Review bodies — a human's "changes requested" prose, a bot's summary or nitpicks
-gh api repos/<o/r>/pulls/<n>/reviews --jq '.[] | {id, state, user: .user.login, body}'
+gh api repos/<o/r>/pulls/<n>/reviews --paginate --jq '.[] | {id, state, user: .user.login, body}'
 
 # PR conversation — findings a human dropped outside any review
 gh api repos/<o/r>/issues/<n>/comments --paginate --jq '.[] | {user: .user.login, body}'
@@ -96,23 +98,27 @@ project's test gate **once** at the end, then **push** — and reply after that,
 every sha you quote passed the gate and the reader can fetch it.
 
 Reply to the thread, not the PR, and pass the body by file so backticks and
-newlines survive:
+newlines survive. Write that file outside the working tree, so no later commit
+picks it up:
 
 ```sh
-gh api -X POST repos/<o/r>/pulls/<n>/comments/<ROOT_ID>/replies -F body=@reply.md
+reply=$(mktemp)   # write the body to "$reply"
+gh api -X POST repos/<o/r>/pulls/<n>/comments/<ROOT_ID>/replies -F body=@"$reply"
 ```
 
-`ROOT_ID` is the **first** comment's `databaseId` in that thread.
+`ROOT_ID` is the thread's `root` comment `databaseId` — the comment that opened
+it, not the last one.
 
 ## Findings with no thread
 
 A finding in a **review body** or a loose PR comment has no thread, and nothing
 else answers it. CodeRabbit's nitpicks arrive this way on most reviews and a
 human's "changes requested" prose lands the same, so this is routine rather than
-rare. Answer them all in one PR-level comment:
+rare. Answer them all in one PR-level comment, its body in a `mktemp` file as
+above:
 
 ```sh
-gh pr comment <n> --repo <o/r> -F body=@reply.md
+gh pr comment <n> --repo <o/r> --body-file "$reply"
 ```
 
 Its body is an opening line naming the sha, one bullet per finding you acted on,

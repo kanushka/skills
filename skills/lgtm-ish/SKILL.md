@@ -3,7 +3,7 @@ name: lgtm-ish
 description: Review a GitHub PR with parallel subagents, keep only verified high-signal findings, and write them as short, plain, human-style inline comments.
 argument-hint: <PR number or URL> [--comment] [--deep]
 disable-model-invocation: true
-allowed-tools: Bash(gh issue view:*), Bash(gh search:*), Bash(gh issue list:*), Bash(gh pr comment:*), Bash(gh pr diff:*), Bash(gh pr view:*), Bash(gh pr list:*), Bash(gh api:*), Bash(git rev-parse:*), Bash(git remote:*), Bash(git fetch:*), Bash(git worktree:*), Bash(git branch -D:*), mcp__github_inline_comment__create_inline_comment, mcp__ccd_session_mgmt__set_session_title, mcp__claude-code-remote__set_session_title
+allowed-tools: Bash(gh issue view:*), Bash(gh search:*), Bash(gh issue list:*), Bash(gh pr comment:*), Bash(gh pr diff:*), Bash(gh api:*), Bash(git rev-parse:*), Bash(git remote:*), Bash(git fetch:*), Bash(git worktree:*), Bash(git branch -D:*), mcp__github_inline_comment__create_inline_comment, mcp__ccd_session_mgmt__set_session_title, mcp__claude-code-remote__set_session_title
 ---
 
 Review the pull request: $ARGUMENTS
@@ -51,7 +51,7 @@ Certainty levels:
 
 2. Re-review check. The same haiku agent reports whether the user (`gh api user --jq .login`) has reviewed this PR before (`.../pulls/{n}/reviews`). If so, this run is a **re-review**: read [`re-review.md`](re-review.md) and follow it alongside the steps below.
 
-3. Checkout. Find the remote that points at the PR's repo (`git remote -v`; `origin` may be a fork). If a worktree at `../<repo>-pr<n>` or a `pr-<n>` branch is left from an earlier run, remove them first (`git worktree remove --force`, `git branch -D`). Fetch the head with `git fetch <remote> pull/<n>/head:pr-<n>` and add a worktree with `git worktree add ../<repo>-pr<n> pr-<n>`. Save the diff to a temp file. Give every subagent the worktree path and the diff file.
+3. Checkout. Find the remote that points at the PR's repo (`git remote -v`; `origin` may be a fork). If a worktree at `../<repo>-pr<n>` or a `pr-<n>` branch is left from an earlier run, remove them first (`git worktree remove --force`, `git branch -D`). Fetch the head with `git fetch <remote> pull/<n>/head:pr-<n>` and add a worktree with `git worktree add ../<repo>-pr<n> pr-<n>`. Save the diff to `.pr-<n>.diff` inside the worktree, so removing the worktree removes it too. Give every subagent the worktree path and the diff file.
 
 4. Context. Launch in parallel:
    - a haiku agent returning the paths (not contents) of the root CLAUDE.md and any CLAUDE.md in directories of changed files or their parents;
@@ -119,7 +119,7 @@ Examples (note the different shapes):
 
    Then read the user's reviews and comments back from the API and confirm what landed (state and commit) before reporting it.
 
-10. Clean up: remove the worktree and the `pr-<n>` branch, and delete the temp diff file.
+10. Clean up: remove the worktree (the diff file goes with it) and the `pr-<n>` branch.
 
 ---
 

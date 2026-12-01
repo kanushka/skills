@@ -35,6 +35,7 @@ The forwarder runs Codex write-capable by default, so a read-only subtask states
 Read the model and effort Codex actually ran with:
 
 ```bash
-f=$(ls -t $(find ~/.codex/sessions -name '*.jsonl' -mmin -5) | head -1)
-grep -ohE '"model":"[^"]*"|"effort":"[^"]*"' "$f" | sort -u
+f=$(find ~/.codex/sessions -name '*.jsonl' -mmin -5 -exec ls -t {} + 2>/dev/null | head -1)
+if [ -n "$f" ]; then grep -ohE '"model":"[^"]*"|"effort":"[^"]*"' "$f" | sort -u
+else echo "no Codex session in the last 5 minutes"; fi
 ```

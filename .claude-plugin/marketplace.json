@@ -1,7 +1,17 @@
 {
+  "name": "kanushka-skills",
+  "owner": {
+    "name": "Kanushka Gayan"
+  },
+  "metadata": {
+    "description": "Everyday agent skills for crew selection and pull requests."
+  },
   "plugins": [
     {
       "name": "crew-selection",
+      "description": "Choose whether to delegate work, which subagent model and reasoning effort to use, and whether subagents can run in parallel.",
+      "source": "./",
+      "strict": false,
       "skills": [
         "./skills/pick-claude-crew",
         "./skills/pick-codex-crew",
@@ -10,6 +20,9 @@
     },
     {
       "name": "pull-requests",
+      "description": "Review a pull request and get it from opened to merged.",
+      "source": "./",
+      "strict": false,
       "skills": ["./skills/babysit-pr", "./skills/lgtm-ish"]
     }
   ]
