@@ -13,6 +13,11 @@
       "skills": ["babysit-pr", "lgtm-ish"]
     },
     {
+      "title": "Captain and crew",
+      "description": "Run one main session that holds the goal and decisions, and send each task out to its own session.",
+      "skills": ["captain", "crew"]
+    },
+    {
       "title": "Experimental",
       "description": "Still under test. Usable, but the behaviour may change.",
       "skills": ["pick-crew"]

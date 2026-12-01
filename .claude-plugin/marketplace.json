@@ -4,7 +4,7 @@
     "name": "Kanushka Gayan"
   },
   "metadata": {
-    "description": "Everyday agent skills for crew selection and pull requests."
+    "description": "Everyday agent skills for crew selection, pull requests, and captain-and-crew sessions."
   },
   "plugins": [
     {
@@ -24,6 +24,13 @@
       "source": "./",
       "strict": false,
       "skills": ["./skills/babysit-pr", "./skills/lgtm-ish"]
+    },
+    {
+      "name": "captain-and-crew",
+      "description": "Run one main session that holds the goal and decisions, and send each task out to its own session.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/captain", "./skills/crew"]
     }
   ]
 }
