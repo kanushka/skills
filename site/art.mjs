@@ -184,6 +184,23 @@ const scenes = {
       ${claude(250, 8, 18)}
       ${waves(108)}`,
   },
+  'stand-down': {
+    alt: 'The captain bot watches two crew boats moored at the dock, sails furled, each marked done.',
+    body: `
+      ${waves(108)}
+      ${claude(10, 8, 18)}
+      ${bot(50, 96, 1.1)}${hat(50, 96, 1.1)}
+      <path d="M100 84h172" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M112 84v22M186 84v22M260 84v22" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
+      ${[118, 192]
+        .map(
+          (x) => `<path d="M${x + 30} 36V78" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M${x + 30} 44h-14M${x + 30} 52h-10" stroke="${ACCENT}" stroke-width="3" stroke-linecap="round"/>
+      ${hull(x, 78, 62, 16)}
+      ${check(x + 48, 28)}`,
+        )
+        .join('')}`,
+  },
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
