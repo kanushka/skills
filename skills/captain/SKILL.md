@@ -16,8 +16,8 @@ First, before anything else:
 ## Hold, don't do
 
 - Keep the goal, the plan and the decisions here.
-- Send task work out to crew sessions, briefed the way [`/crew`](../crew/SKILL.md) lists. Read that file before the first brief.
-- Small reads, checks and decisions stay here.
+- Stay here: anything a handful of tool calls settles — one read, one check, one decision.
+- Send out to a crew session: anything that edits files, investigates across several files, or ends in a deliverable of its own, even when it would be quick to do here. Brief it the way [`/crew`](../crew/SKILL.md) lists; read that file before the first brief.
 - A crew report is a claim. Check the result or the diff before repeating it to the owner.
 
 ## Who decides
