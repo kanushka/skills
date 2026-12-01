@@ -241,19 +241,17 @@ const sv = (name, inner, visible = true) => `<g class="sv sv-${name}"${visible ?
 
 const groupScenes = {
   'captain-and-crew': {
-    alt: 'One voyage: the captain takes the helm and writes the logbook; two crew bots walk up the gangplank and each gets a brief; a crew bot asks a question and the captain answers it straight away on auto; the work is done, and the crew walk back down to the dock while the captain stays aboard.',
+    alt: 'One voyage: the captain takes the helm and writes the logbook; two crew bots walk up the gangplank, the ship sails out and each gets a brief; a crew bot asks a question and the captain answers it straight away on auto; the work is done, the ship returns to the dock, and the crew walk back down to the dock while the captain stays aboard.',
     body: () => `
-      ${waves(108)}
+      ${sv('sea', `<path d="M4 108${'q10 -6 20 0t20 0'.repeat(13)}" fill="none" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>`)}
       ${claude(258, 6, 16)}
-      <path d="M224 96H278" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
-      <path d="M234 96v16M270 96v16" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
+      ${sv('dock', `<path d="M224 96H278" stroke="${FG}" stroke-width="3" stroke-linecap="round"/><path d="M234 96v16M270 96v16" stroke="${FG}" stroke-width="2" stroke-linecap="round"/><path d="M200 84L232 96" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>`)}
       <path d="M154 84V2" stroke="${FG}" stroke-width="2.5" stroke-linecap="round"/><path d="M155 3l14 4 -14 4z" fill="${ACCENT}"/>
       <path d="M122 12H186" stroke="${FG}" stroke-width="2.5" stroke-linecap="round"/>
       ${sv('sail', `<path d="M124 14H184Q194 44 184 74H124Q134 44 124 14z" fill="var(--surface)" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/><path d="M144 14Q154 44 144 74M164 14Q174 44 164 74" fill="none" stroke="${LINE}" stroke-width="2"/>`)}
       ${sv('furled', `<rect x="124" y="10" width="60" height="8" rx="4" fill="var(--surface)" stroke="${FG}" stroke-width="2"/><path d="M138 9v10M154 9v10M170 9v10" stroke="${ACCENT}" stroke-width="2.5" stroke-linecap="round"/>`, false)}
       ${hull(4, 84, 204, 20)}
       ${sv('auto', `<rect x="84" y="87" width="40" height="14" rx="7" fill="${ACCENT}"/><text x="104" y="97.2" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="1" fill="#fff">AUTO</text>`)}
-      <path d="M200 84L232 96" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
       <path d="M30 60V84" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>${wheel(30, 60, 11)}
       ${bot(66, 84, 1)}${hat(66, 84, 1)}
       <path d="M106 66V84" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>

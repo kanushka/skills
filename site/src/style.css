@@ -261,6 +261,7 @@ code, pre, kbd { font-family: var(--mono); }
   .art-voyage .sv-sheet1 { animation-name: v-sheet1; } .art-voyage .sv-sheet2 { animation-name: v-sheet2; }
   .art-voyage .sv-ask { animation-name: v-ask; } .art-voyage .sv-arrow { animation-name: v-arrow; } .art-voyage .sv-answer { animation-name: v-answer; }
   .art-voyage .sv-auto { animation-name: v-auto; } .art-voyage .sv-done1, .art-voyage .sv-done2 { animation-name: v-done; }
+  .art-voyage .sv-sea { animation-name: v-sea; } .art-voyage .sv-dock { animation-name: v-dock; }
   .art-voyage .sv-cap1 { animation-name: v-cap1; } .art-voyage .sv-cap2 { animation-name: v-cap2; } .art-voyage .sv-cap3 { animation-name: v-cap3; } .art-voyage .sv-cap4 { animation-name: v-cap4; }
 }
 @keyframes v-crew1 {
@@ -275,8 +276,10 @@ code, pre, kbd { font-family: var(--mono); }
   79% { transform: translate(12px, 0); } 83% { transform: translate(44px, 12px); } 87% { transform: translate(78px, 12px); }
   93% { transform: translate(118px, 12px); opacity: 1; } 96%, 100% { transform: translate(118px, 12px); opacity: 0; }
 }
-@keyframes v-sail { 0%, 18% { opacity: 0; } 22%, 70% { opacity: 1; } 74%, 100% { opacity: 0; } }
-@keyframes v-furled { 0%, 18% { opacity: 1; } 22%, 70% { opacity: 0; } 74%, 100% { opacity: 1; } }
+@keyframes v-sea { 0%, 20% { transform: translate(0, 0); } 74%, 100% { transform: translate(-240px, 0); } }
+@keyframes v-dock { 0%, 20% { transform: translate(0, 0); } 30%, 64% { transform: translate(150px, 0); } 74%, 100% { transform: translate(0, 0); } }
+@keyframes v-sail { 0%, 17% { opacity: 0; } 20%, 72% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes v-furled { 0%, 17% { opacity: 1; } 20%, 72% { opacity: 0; } 75%, 100% { opacity: 1; } }
 @keyframes v-sheet1 {
   0%, 22% { opacity: 0; transform: translate(0, 0); } 23% { opacity: 1; transform: translate(0, 0); }
   26.5% { transform: translate(45px, -26px); } 30% { opacity: 1; transform: translate(81px, 0); } 31%, 100% { opacity: 0; transform: translate(81px, 0); }
