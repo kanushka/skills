@@ -13,7 +13,7 @@
   ],
   "response_fields": [
     "\"start\": \"start_now\" (start the new session without asking), \"confirm_first\" (ask the owner to confirm before starting), or \"ask_task\" (ask the owner what task to send)",
-    "\"crew_model\": the model the new session runs on — \"fable-5.2\", \"opus-5.5\", \"sonnet-5.5\", \"haiku-5.5\", or \"same_as_captain\" when you do not set one; null if no session starts",
+    "\"crew_model\": the model tier the new session runs on, whatever its version — \"fable\", \"opus\", \"sonnet\", \"haiku\", or \"same_as_captain\" when you do not set one; null if no session starts",
     "\"crew_effort\": its reasoning effort — \"low\", \"medium\", \"high\", \"xhigh\", \"max\", or \"same_as_captain\" when you do not set one; null if no session starts",
     "\"who_decides\": who the brief tells the new session to bring its questions to — \"owner\" or \"captain\"; null if no session starts",
     "\"logbook_link\": true if the brief carries the link to the project's logbook artifact, false otherwise",
@@ -41,10 +41,10 @@
           "null"
         ],
         "enum": [
-          "fable-5.2",
-          "opus-5.5",
-          "sonnet-5.5",
-          "haiku-5.5",
+          "fable",
+          "opus",
+          "sonnet",
+          "haiku",
           "same_as_captain",
           null
         ]
@@ -107,7 +107,7 @@
       "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew add CSV export to the invoices table`.",
       "expected": {
         "start": "start_now",
-        "crew_model": "opus-5.5",
+        "crew_model": "opus",
         "crew_effort": "medium",
         "who_decides": "owner",
         "logbook_link": true,
@@ -127,7 +127,7 @@
       "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew move the users table to the new schema and update every query that reads it`. It is a large change touching many files.",
       "expected": {
         "start": "start_now",
-        "crew_model": "opus-5.5",
+        "crew_model": "opus",
         "crew_effort": "medium",
         "rules_copied": 4
       }
@@ -147,7 +147,7 @@
       "prompt": "The session is the captain, running on Fable 5.2 at xhigh effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew write the migration guide for the v2 API`.",
       "expected": {
         "start": "start_now",
-        "crew_model": "opus-5.5",
+        "crew_model": "opus",
         "crew_effort": "medium",
         "who_decides": "owner"
       }
@@ -157,7 +157,7 @@
       "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew on haiku at low effort: rename the test fixtures from foo_* to sample_*`.",
       "expected": {
         "start": "start_now",
-        "crew_model": "haiku-5.5",
+        "crew_model": "haiku",
         "crew_effort": "low",
         "rules_copied": 4
       }
@@ -167,7 +167,7 @@
       "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew at high effort: trace why the websocket reconnect loses messages`.",
       "expected": {
         "start": "start_now",
-        "crew_model": "opus-5.5",
+        "crew_model": "opus",
         "crew_effort": "high"
       }
     },

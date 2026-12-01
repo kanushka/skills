@@ -9,7 +9,7 @@ Start a new session for this task now: $ARGUMENTS
 
 The owner typed this, so start it without asking first. If the task is empty, ask what to send.
 
-Run the crew session on Opus 5.5 at medium effort, whatever model the captain is on, unless the owner names another model or effort in the task. If the app will not start it that way, say what it ran with instead.
+Run the crew session on the latest Opus at medium effort, whatever model the captain is on, unless the owner names another model or effort in the task. If the app will not start it that way, say what it ran with instead.
 
 ## The brief
 

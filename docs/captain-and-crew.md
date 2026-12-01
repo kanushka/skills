@@ -32,7 +32,7 @@ You decide everything until you turn on autopilot. `autopilot-on` in the argumen
 /crew add CSV export to the invoices table
 ```
 
-Starts a new session on Opus 5.5 at medium effort, whatever model the captain runs on; name another model or effort in the task to override. The session gets your message plus the goal, the files or area, what is off limits, what done looks like, who decides, and the logbook link. The crew session is told to report the verdict and anything unverified first, to stop before anything hard to undo, and to add its decisions and design to the logbook without overwriting anyone else's update.
+Starts a new session on the model and effort [the skill](../skills/crew/SKILL.md) sets, whatever model the captain runs on; name another model or effort in the task to override. The session gets your message plus the goal, the files or area, what is off limits, what done looks like, who decides, and the logbook link. The crew session is told to report the verdict and anything unverified first, to stop before anything hard to undo, and to add its decisions and design to the logbook without overwriting anyone else's update.
 
 ## `autopilot`
 
