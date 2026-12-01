@@ -110,7 +110,7 @@ Examples (note the different shapes):
      Use 🐛 for confirmed and ❓ for plausible. For `already flagged` issues use 💬 and replace the comment text with `already flagged by @<author>`.
    - End with one line saying what was posted (with `--comment`) or that nothing was posted.
 
-   Without `--comment`, the run ends here with nothing posted to GitHub.
+   Without `--comment`, skip to step 10; nothing is posted to GitHub.
 
 9. With `--comment` (re-review: apply the approval rule in `re-review.md` first):
    - No issues: approve with `gh api repos/{owner}/{repo}/pulls/{n}/reviews -f event=APPROVE -f commit_id=<head sha>` (no body). If GitHub refuses (e.g. the user's own PR), say so in chat and post nothing else.

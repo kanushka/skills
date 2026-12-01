@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: Use when the user asks to babysit, shepherd, or nurse a pull request's review feedback, or invokes /babysit-pr — a PR has open review threads from a human reviewer, CodeRabbit, Copilot, or any other review bot sitting unanswered.
+description: Answer every open review thread on a pull request — fix what is right, reply to all of it, repeat until the last word is yours. Use when a PR has unanswered review comments, or the user asks to address or babysit PR feedback.
 ---
 
 # Babysit PR
@@ -191,15 +191,8 @@ Either way the last word can become theirs again, so start over: fresh threads
 are ordinary work, acknowledgements are answered threads, and the loop ends only
 on a pass that makes **no commit and no reply**.
 
-## Common Mistakes
-
-| Mistake | Fix |
-|---|---|
-| Filtering GraphQL results for a `[bot]`-suffixed login | GraphQL returns bot logins bare (`coderabbitai`); REST suffixes them (`coderabbitai[bot]`). Match on prefix, or the filter silently matches nothing. |
-| Reading a reviewer's summary as a finding | Copilot's review body is an overview of the PR; CodeRabbit's carries real nitpicks. Check whether the prose actually asks for a change before answering it. |
-| Stopping after fixing everything you saw | A push triggers a fresh bot review. Re-fetch threads after pushing — the loop isn't done until a pass produces no commit and no reply. |
-| Replying to the PR instead of the thread | `gh pr comment` posts at PR level; only `.../pulls/<n>/comments/<ROOT_ID>/replies` lands inside the thread the reviewer opened. Use PR-level comments only for findings that arrived outside any thread. |
-| Reporting the pass inside the PR-level comment | Green gates and a roll-call of the threads you already replied to answer nobody — the reviewer reads that comment for the review-body findings alone. Match the example in Findings with no thread, and report the pass to the user. |
-| Resolving the conflict before answering the threads | Your fixes land after it, so the resolution gets redone underneath them. Answer, push, then resolve — and prefer a merge, so the shas your replies quote still exist. |
-| Treating a bot's finding as automatically correct | Bots state intent confidently and are sometimes wrong. Check the finding against the code (and the repo's own docs) before fixing anything. |
-| Pushing per-commit and replying immediately | Replies should quote a sha that already passed the test gate. Batch fixes, run the gate once, push, then reply. |
+After a push, wait for the re-review before the next pass, or that pass sees the
+old state and ends the loop early. Poll `repos/<o/r>/pulls/<n>/reviews` until
+every bot that reviewed the old head has a review whose `commit_id` is the new
+head. Give up after 15 minutes and name each bot that never came back in the
+report.

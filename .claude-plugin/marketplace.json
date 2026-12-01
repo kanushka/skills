@@ -14,9 +14,15 @@
       "strict": false,
       "skills": [
         "./skills/pick-claude-crew",
-        "./skills/pick-codex-crew",
-        "./skills/pick-crew"
+        "./skills/pick-codex-crew"
       ]
+    },
+    {
+      "name": "crew-selection-two-lane",
+      "description": "Experimental: choose whether to delegate, route each subtask to a Claude or Codex subagent, and pick its model and reasoning effort. Install instead of crew-selection, not alongside it.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/pick-crew"]
     },
     {
       "name": "pull-requests",

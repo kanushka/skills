@@ -47,7 +47,13 @@ On Claude Code 2.1.275 or later, each category also installs as a plugin:
 /plugin install captain-and-crew --marketplace kanushka/skills
 ```
 
-**On Claude Code, install `pick-claude-crew` or `pick-crew`, not both** — their descriptions overlap, so both would load on every turn and either could claim the same decision. See [Crew selection](docs/crew-selection.md) for which to pick.
+`pick-crew` ships as its own plugin, so it never lands next to `pick-claude-crew`:
+
+```
+/plugin install crew-selection-two-lane --marketplace kanushka/skills
+```
+
+**On Claude Code, install `pick-claude-crew` or `pick-crew`, not both** (as plugins: `crew-selection` or `crew-selection-two-lane`) — their descriptions overlap, so both would load on every turn and either could claim the same decision. See [Crew selection](docs/crew-selection.md) for which to pick.
 
 ## Testing
 
