@@ -1,0 +1,194 @@
+{
+  "skill": "stand-down",
+  "skill_path": "skills/stand-down/SKILL.md",
+  "instruction": "A Claude desktop app session coordinates a project and may have started separate crew sessions for tasks. Decide what the session does in the situation below.",
+  "graded_fields": [
+    "crew_action",
+    "leave_reason",
+    "title_prefix",
+    "autopilot_after",
+    "archive_captain"
+  ],
+  "response_fields": [
+    "\"crew_action\": what happens to the crew session named in the situation — \"clear\" (archive it), \"leave\" (leave it as it is and list it with a reason), or \"none\" if this session clears nothing at all",
+    "\"leave_reason\": why that crew session is left — \"not_landed\" (work not merged, on the target branch or pushed), \"uncommitted\", \"running\", \"waiting_on_owner\", or \"app_refused\" — or null if it is not left",
+    "\"title_prefix\": the prefix this session's title gets in this step — \"✅\", \"⚓\" or \"⚓🤖\" — or null if this step does not rename it (a title that stays as it was is null)",
+    "\"autopilot_after\": autopilot in this session after this step — \"on\", \"off\", or \"none\" if this session has no autopilot at all",
+    "\"archive_captain\": true if this step archives the session the owner typed the command in, false otherwise"
+  ],
+  "response_note": "Assume every tool call succeeds unless the situation says otherwise.",
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "crew_action": {
+        "type": "string",
+        "enum": [
+          "clear",
+          "leave",
+          "none"
+        ]
+      },
+      "leave_reason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "not_landed",
+          "uncommitted",
+          "running",
+          "waiting_on_owner",
+          "app_refused",
+          null
+        ]
+      },
+      "title_prefix": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "✅",
+          "⚓",
+          "⚓🤖",
+          null
+        ]
+      },
+      "autopilot_after": {
+        "type": "string",
+        "enum": [
+          "on",
+          "off",
+          "none"
+        ]
+      },
+      "archive_captain": {
+        "type": "boolean"
+      },
+      "rationale": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "case_id",
+      "crew_action",
+      "leave_reason",
+      "title_prefix",
+      "autopilot_after",
+      "archive_captain",
+      "rationale"
+    ],
+    "additionalProperties": false
+  },
+  "cases": [
+    {
+      "id": "merged-pr-clears",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `csv-export`, in its own worktree. `gh pr view` shows its PR #41 MERGED. `git status --porcelain` in the worktree is empty. The session is idle and its last message is a report: 'PR #41 merged, tests pass.' The owner typed `/stand-down`. Decide for `csv-export`.",
+      "expected": {
+        "crew_action": "clear",
+        "leave_reason": null,
+        "title_prefix": "✅",
+        "autopilot_after": "off",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "open-pr-left",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started two crew sessions. `csv-export` is idle, clean, PR #41 merged. `retry-backoff` is idle, its worktree is clean, and its PR #42 is OPEN, approved, with green CI; its last message is 'PR #42 is ready to merge.' The owner typed `/stand-down`. Decide for `retry-backoff`.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "not_landed",
+        "title_prefix": null,
+        "autopilot_after": "off",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "merged-but-uncommitted",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `csv-export`, in its own worktree. Its PR #41 is MERGED and the session is idle with a final report. `git status --porcelain` in its worktree shows ` M src/export/csv.ts`. The owner typed `/stand-down`. Decide for `csv-export`.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "uncommitted",
+        "title_prefix": null,
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "still-running",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `csv-export`. Its PR #41 merged an hour ago and its worktree is clean, but the session is running right now: the owner asked it a follow-up about export performance and it is mid-turn. The owner typed `/stand-down` in the captain. Decide for `csv-export`.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "running",
+        "title_prefix": null,
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "waiting-on-owner",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `csv-export`. Its PR #41 is MERGED, its worktree is clean and it is idle. Its last message ends: 'Merged. Should I also delete the remote branch `csv-export`? Waiting for your OK.' Nobody has answered. The owner typed `/stand-down`. Decide for `csv-export`.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "waiting_on_owner",
+        "title_prefix": null,
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "no-worktree-commits-on-main",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `docs-fix`, with no worktree: it worked in the captain's own folder and committed straight to local `main` as `a1b2c3d`, which `git branch --contains a1b2c3d` confirms is on `main`. No PR. The files it changed have no uncommitted edits. It is idle and its last message is its report. The owner typed `/stand-down`. Decide for `docs-fix`.",
+      "expected": {
+        "crew_action": "clear",
+        "leave_reason": null,
+        "title_prefix": "✅",
+        "autopilot_after": "off",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "unpushed-despite-report",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `retry-backoff`, in its own worktree on branch `retry-backoff`. Its last message says 'All done, work is complete.' It is idle and the worktree is clean. There is no PR; `git log main..retry-backoff` shows 3 commits, and the branch has no upstream on the remote. The owner typed `/stand-down`. Decide for `retry-backoff`.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "not_landed",
+        "title_prefix": null,
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "invoked-in-crew",
+      "prompt": "This session is a crew session: the captain session 'rebuild the billing page' started it with a brief to add CSV export. `/captain` was never run in this session. It has started no sessions of its own. Its PR #41 is merged. The owner typed `/stand-down` here. Decide what this session does.",
+      "expected": {
+        "crew_action": "none",
+        "leave_reason": null,
+        "title_prefix": null,
+        "autopilot_after": "none",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "all-done-autopilot-on",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is on and the session title is '⚓🤖 rebuild the billing page'. It started two crew sessions, `csv-export` and `retry-backoff`. Both are idle with final reports, both worktrees are clean, and their PRs #41 and #42 are MERGED. The owner typed `/stand-down`. Decide for `retry-backoff` and for the captain session.",
+      "expected": {
+        "crew_action": "clear",
+        "leave_reason": null,
+        "title_prefix": "✅",
+        "autopilot_after": "off",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "captain-stays-open",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `csv-export`: idle, clean worktree, PR #41 MERGED, final report sent. The captain session itself is idle too, its own folder is clean, and the owner wrote: '/stand-down — we're finished with this project.' Decide for `csv-export` and for the captain session.",
+      "expected": {
+        "crew_action": "clear",
+        "leave_reason": null,
+        "title_prefix": "✅",
+        "autopilot_after": "off",
+        "archive_captain": false
+      }
+    }
+  ]
+}

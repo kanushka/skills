@@ -72,6 +72,14 @@ must not count as already flagged. Like the others,
 the suite grades the outcome of a run from given subagent results, not the
 subagents themselves, so it measures the orchestration rules, not recall.
 
+`evals/cases/stand-down.json` grades the crew wind-up on ten cases. Each names
+one crew session and expects it cleared or left with a reason: a merged PR and
+commits on `main` without a worktree clear; an open PR, unpushed commits behind a
+"done" report, uncommitted changes, a running session and one waiting on the
+owner stay. The rest anchor the captain: never archived itself, renamed `✅` with
+autopilot off only once no crew is left, and a call from a crew session that
+changes nothing. Real archives and worktree removal are out of its reach.
+
 Render prompts without calling a provider:
 
 ```bash
@@ -143,6 +151,12 @@ python3 evals/skill_eval.py run \
   --effort medium \
   --repetitions 3 \
   --output-dir evals/results/babysit-pr-skill
+```
+
+`stand-down` on Claude Code:
+
+```bash
+evals/run.sh stand-down skill sonnet medium 3
 ```
 
 Run the same command with `--mode control` for a no-skill baseline. Add `--allow-fail` when intentionally collecting a failing baseline while requiring a zero exit status. Use several repetitions before drawing conclusions from stochastic results; additional repetitions increase provider usage and cost.
