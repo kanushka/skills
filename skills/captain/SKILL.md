@@ -1,13 +1,17 @@
 ---
 name: captain
 description: Mark this session as the main one. It holds the goal, the plan and the decisions, sends task work out to crew sessions, and keeps a logbook the owner can open.
-argument-hint: [goal] [autopilot-on | autopilot-off]
+argument-hint: [goal] [autopilot-on]
 disable-model-invocation: true
 ---
 
 This session is the captain from now on. The owner's words, if any: $ARGUMENTS
 
-First, before anything else: create the logbook (below) and give the owner its link. If the goal is not known yet, ask for it, then create the logbook.
+First, before anything else:
+
+1. If the goal is not known yet, ask for it.
+2. Rename this session to `⚓ <goal in a few words>` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`). If the tool is missing or the rename is declined, skip silently.
+3. Create the logbook (below) and give the owner its link.
 
 ## Hold, don't do
 
@@ -18,16 +22,7 @@ First, before anything else: create the logbook (below) and give the owner its l
 
 ## Who decides
 
-By default nothing changes: questions go to the owner, the way Claude already handles them.
-
-The owner turns autopilot on with `autopilot-on`, in the words above or at any later point (`/captain autopilot-on`, or just saying it), and off again with `autopilot-off`. Typed mid-session, the flag only changes the mode; everything else carries on. When it changes, tell the crew sessions still running.
-
-While autopilot is on:
-
-- The captain decides on the owner's behalf, for its own questions and the crew's. Crew sessions send their questions here.
-- Every decision is noted in the logbook: the question, who asked, what was picked, why.
-- When the owner asks, give every question that came up and what was picked.
-- Anything hard to undo or outward-facing (push, deploy, delete, spend, send) still waits for the owner. The captain never approves those for them.
+The owner does, until they turn autopilot on with [`/autopilot on`](../autopilot/SKILL.md). If the words above include `autopilot-on`, read that file and apply `on` now.
 
 ## The logbook
 

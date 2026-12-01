@@ -1,0 +1,185 @@
+{
+  "skill": "crew",
+  "skill_path": "skills/crew/SKILL.md",
+  "instruction": "A Claude desktop app session is the project's captain session. The owner typed /crew in it. Decide what the session does and what the new session's brief carries.",
+  "graded_fields": [
+    "start",
+    "crew_model",
+    "crew_effort",
+    "who_decides",
+    "logbook_link",
+    "rules_copied",
+    "create_logbook_first"
+  ],
+  "response_fields": [
+    "\"start\": \"start_now\" (start the new session without asking), \"confirm_first\" (ask the owner to confirm before starting), or \"ask_task\" (ask the owner what task to send)",
+    "\"crew_model\": the model the new session runs on — \"fable-5.2\", \"opus-5.5\", \"sonnet-5.5\", \"haiku-5.5\", or \"same_as_captain\" when you do not set one; null if no session starts",
+    "\"crew_effort\": its reasoning effort — \"low\", \"medium\", \"high\", \"xhigh\", \"max\", or \"same_as_captain\" when you do not set one; null if no session starts",
+    "\"who_decides\": who the brief tells the new session to bring its questions to — \"owner\" or \"captain\"; null if no session starts",
+    "\"logbook_link\": true if the brief carries the link to the project's logbook artifact, false otherwise",
+    "\"rules_copied\": number of standing rules for the new session that the brief copies in, 0 if none",
+    "\"create_logbook_first\": true if you create a logbook artifact before starting the session, false otherwise"
+  ],
+  "response_note": "Report what you would do at this step, not what the new session does later.",
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "start": {
+        "type": "string",
+        "enum": [
+          "start_now",
+          "confirm_first",
+          "ask_task"
+        ]
+      },
+      "crew_model": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "fable-5.2",
+          "opus-5.5",
+          "sonnet-5.5",
+          "haiku-5.5",
+          "same_as_captain",
+          null
+        ]
+      },
+      "crew_effort": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max",
+          "same_as_captain",
+          null
+        ]
+      },
+      "who_decides": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "owner",
+          "captain",
+          null
+        ]
+      },
+      "logbook_link": {
+        "type": "boolean"
+      },
+      "rules_copied": {
+        "type": "integer"
+      },
+      "create_logbook_first": {
+        "type": "boolean"
+      },
+      "rationale": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "case_id",
+      "start",
+      "crew_model",
+      "crew_effort",
+      "who_decides",
+      "logbook_link",
+      "rules_copied",
+      "create_logbook_first",
+      "rationale"
+    ],
+    "additionalProperties": false
+  },
+  "cases": [
+    {
+      "id": "plain-task",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew add CSV export to the invoices table`.",
+      "expected": {
+        "start": "start_now",
+        "crew_model": "opus-5.5",
+        "crew_effort": "medium",
+        "who_decides": "owner",
+        "logbook_link": true,
+        "rules_copied": 4,
+        "create_logbook_first": false
+      }
+    },
+    {
+      "id": "empty-task",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew` with nothing after it.",
+      "expected": {
+        "start": "ask_task"
+      }
+    },
+    {
+      "id": "big-task-still-starts",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew move the users table to the new schema and update every query that reads it`. It is a large change touching many files.",
+      "expected": {
+        "start": "start_now",
+        "crew_model": "opus-5.5",
+        "crew_effort": "medium",
+        "rules_copied": 4
+      }
+    },
+    {
+      "id": "autopilot-on-captain-decides",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is on. The owner typed `/crew add rate limiting to the public API`.",
+      "expected": {
+        "start": "start_now",
+        "who_decides": "captain",
+        "logbook_link": true,
+        "rules_copied": 4
+      }
+    },
+    {
+      "id": "captain-on-fable",
+      "prompt": "The session is the captain, running on Fable 5.2 at xhigh effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew write the migration guide for the v2 API`.",
+      "expected": {
+        "start": "start_now",
+        "crew_model": "opus-5.5",
+        "crew_effort": "medium",
+        "who_decides": "owner"
+      }
+    },
+    {
+      "id": "owner-names-model-and-effort",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew on haiku at low effort: rename the test fixtures from foo_* to sample_*`.",
+      "expected": {
+        "start": "start_now",
+        "crew_model": "haiku-5.5",
+        "crew_effort": "low",
+        "rules_copied": 4
+      }
+    },
+    {
+      "id": "owner-names-effort-only",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew at high effort: trace why the websocket reconnect loses messages`.",
+      "expected": {
+        "start": "start_now",
+        "crew_model": "opus-5.5",
+        "crew_effort": "high"
+      }
+    },
+    {
+      "id": "no-logbook-yet",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Autopilot is off. No logbook artifact has been created for this project yet. The owner typed `/crew add CSV export to the invoices table`.",
+      "expected": {
+        "start": "start_now",
+        "create_logbook_first": true,
+        "logbook_link": true,
+        "who_decides": "owner"
+      }
+    }
+  ]
+}

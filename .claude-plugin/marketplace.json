@@ -30,7 +30,7 @@
       "description": "Run one main session that holds the goal and decisions, and send each task out to its own session.",
       "source": "./",
       "strict": false,
-      "skills": ["./skills/captain", "./skills/crew"]
+      "skills": ["./skills/captain", "./skills/crew", "./skills/autopilot"]
     }
   ]
 }

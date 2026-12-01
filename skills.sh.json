@@ -15,7 +15,7 @@
     {
       "title": "Captain and crew",
       "description": "Run one main session that holds the goal and decisions, and send each task out to its own session.",
-      "skills": ["captain", "crew"]
+      "skills": ["captain", "crew", "autopilot"]
     },
     {
       "title": "Experimental",
