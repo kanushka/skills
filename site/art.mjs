@@ -237,12 +237,47 @@ export function art(name) {
   return `<figure class="art"><svg viewBox="0 0 280 120" role="img" aria-label="${esc(scene.alt)}">${scene.body}</svg></figure>`;
 }
 
-export function story(names, label) {
-  const frames = names.filter((n) => scenes[n]);
-  const alt = `${label}: ${frames.map((n) => scenes[n].alt).join(' ')}`;
-  return `<figure class="art art-story"><svg viewBox="0 0 280 120" role="img" aria-label="${esc(alt)}">${frames
-    .map((n, i) => `<g class="story-frame" style="--i:${i}">${scenes[n].body}</g>`)
-    .join('')}</svg><ol class="story-steps" aria-hidden="true">${frames
-    .map((n, i) => `<li style="--i:${i}">${n}</li>`)
-    .join('')}</ol></figure>`;
+const sv = (name, inner, visible = true) => `<g class="sv sv-${name}"${visible ? '' : ' opacity="0"'}>${inner}</g>`;
+
+const groupScenes = {
+  'captain-and-crew': {
+    alt: 'One voyage: the captain takes the helm and writes the logbook; two crew bots walk up the gangplank and each gets a brief; a crew bot asks a question and the captain answers it straight away on auto; the work is done, and the crew walk back down to the dock while the captain stays aboard.',
+    body: () => `
+      ${waves(108)}
+      ${claude(258, 6, 16)}
+      <path d="M224 96H278" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M234 96v16M270 96v16" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M154 84V2" stroke="${FG}" stroke-width="2.5" stroke-linecap="round"/><path d="M155 3l14 4 -14 4z" fill="${ACCENT}"/>
+      <path d="M122 12H186" stroke="${FG}" stroke-width="2.5" stroke-linecap="round"/>
+      ${sv('sail', `<path d="M124 14H184Q194 44 184 74H124Q134 44 124 14z" fill="var(--surface)" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/><path d="M144 14Q154 44 144 74M164 14Q174 44 164 74" fill="none" stroke="${LINE}" stroke-width="2"/>`)}
+      ${sv('furled', `<rect x="124" y="10" width="60" height="8" rx="4" fill="var(--surface)" stroke="${FG}" stroke-width="2"/><path d="M138 9v10M154 9v10M170 9v10" stroke="${ACCENT}" stroke-width="2.5" stroke-linecap="round"/>`, false)}
+      ${hull(4, 84, 204, 20)}
+      ${sv('auto', `<rect x="84" y="87" width="40" height="14" rx="7" fill="${ACCENT}"/><text x="104" y="97.2" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="1" fill="#fff">AUTO</text>`)}
+      <path d="M200 84L232 96" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M30 60V84" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>${wheel(30, 60, 11)}
+      ${bot(66, 84, 1)}${hat(66, 84, 1)}
+      <path d="M106 66V84" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M90 52q8 -4 16 0v16q-8 -4 -16 0zM106 52q8 -4 16 0v16q-8 -4 -16 0z" fill="var(--surface)" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M94 58q4 -2 8 0M110 58q4 -2 8 0" fill="none" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>
+      <g class="art-pulse"><path d="M94 63q4 -2 8 0M110 63q3 -1 6 -1" fill="none" stroke="${ACCENT}" stroke-width="2" stroke-linecap="round"/></g>
+      ${sv('crew1', bot(162, 84, 0.6))}
+      ${sv('crew2', bot(188, 84, 0.6))}
+      ${sv('done1', check(162, 46), false)}${sv('done2', check(188, 46), false)}
+      ${sv('sheet1', sheet(74, 40, 14, 16, 2), false)}${sv('sheet2', sheet(74, 40, 14, 16, 2), false)}
+      ${sv('ask', bubble(150, 18, 56, 22, { on: true, dashed: true }))}
+      ${sv('arrow', curve('M147 26C130 14 116 12 102 13', 98, 13.5, 3.05))}
+      ${sv('answer', `${bubble(36, 2, 60, 22, { on: true })}<circle cx="100" cy="30" r="8" fill="var(--ok)"/><path d="M96.5 30l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`)}
+      <g font-size="9" fill="${FG}" text-anchor="middle">
+        ${sv('cap1', '<text x="140" y="128"><tspan font-weight="700">/captain</tspan> takes the helm, keeps the logbook</text>', false)}
+        ${sv('cap2', '<text x="140" y="128"><tspan font-weight="700">/crew</tspan> crew come aboard, each gets a brief</text>', false)}
+        ${sv('cap3', '<text x="140" y="128"><tspan font-weight="700">/autopilot on</tspan> crew ask, the captain answers</text>')}
+        ${sv('cap4', '<text x="140" y="128"><tspan font-weight="700">/stand-down</tspan> work done, the crew go ashore</text>', false)}
+      </g>`,
+  },
+};
+
+export function groupArt(id) {
+  const scene = groupScenes[id];
+  if (!scene) return '';
+  return `<figure class="art art-voyage"><svg viewBox="0 0 280 134" role="img" aria-label="${esc(scene.alt)}">${scene.body()}</svg></figure>`;
 }

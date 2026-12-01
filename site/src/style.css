@@ -253,30 +253,52 @@ code, pre, kbd { font-family: var(--mono); }
 .cmd-alt { color: var(--muted); margin: 16px 0 8px; }
 .part-of a { color: var(--accent); }
 
-.art-story { position: relative; }
-.story-frame:not(:first-child) { opacity: 0; }
-.story-steps {
-  list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px;
-  padding: 0 18px 14px; margin-top: -4px; font: 400 12.5px/1.4 var(--mono); color: var(--dim);
-}
-.story-steps li:first-child { color: var(--accent); }
-.story-steps li + li::before { content: "→"; margin-right: 18px; color: var(--line); }
 @media (prefers-reduced-motion: no-preference) {
-  .story-frame, .story-steps li {
-    animation: 16s linear infinite paused;
-    animation-delay: calc(var(--i) * 4s - 16s);
-  }
-  .story-frame { animation-name: story-frame; }
-  .story-steps li { animation-name: story-step; }
-  .art.in-view .story-frame, .art.in-view .story-steps li { animation-play-state: running; }
+  .art-voyage .sv { animation: 20s linear infinite paused; }
+  .art.in-view.art-voyage .sv { animation-play-state: running; }
+  .art-voyage .sv-crew1 { animation-name: v-crew1; } .art-voyage .sv-crew2 { animation-name: v-crew2; }
+  .art-voyage .sv-sail { animation-name: v-sail; } .art-voyage .sv-furled { animation-name: v-furled; }
+  .art-voyage .sv-sheet1 { animation-name: v-sheet1; } .art-voyage .sv-sheet2 { animation-name: v-sheet2; }
+  .art-voyage .sv-ask { animation-name: v-ask; } .art-voyage .sv-arrow { animation-name: v-arrow; } .art-voyage .sv-answer { animation-name: v-answer; }
+  .art-voyage .sv-auto { animation-name: v-auto; } .art-voyage .sv-done1, .art-voyage .sv-done2 { animation-name: v-done; }
+  .art-voyage .sv-cap1 { animation-name: v-cap1; } .art-voyage .sv-cap2 { animation-name: v-cap2; } .art-voyage .sv-cap3 { animation-name: v-cap3; } .art-voyage .sv-cap4 { animation-name: v-cap4; }
 }
-@keyframes story-frame { 0%, 22% { opacity: 1; } 25%, 97% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes story-step { 0%, 24% { color: var(--accent); } 25%, 99.9% { color: var(--dim); } }
+@keyframes v-crew1 {
+  0% { transform: translate(124px, 12px); opacity: 0; } 4% { transform: translate(84px, 12px); opacity: 1; }
+  7% { transform: translate(70px, 12px); } 11% { transform: translate(38px, 0); } 14%, 78% { transform: translate(0, 0); }
+  81% { transform: translate(38px, 0); } 85% { transform: translate(70px, 12px); } 88% { transform: translate(84px, 12px); }
+  94% { transform: translate(124px, 12px); opacity: 1; } 97%, 100% { transform: translate(124px, 12px); opacity: 0; }
+}
+@keyframes v-crew2 {
+  0%, 3% { transform: translate(118px, 12px); opacity: 0; } 7% { transform: translate(78px, 12px); opacity: 1; }
+  10% { transform: translate(44px, 12px); } 14% { transform: translate(12px, 0); } 17%, 76% { transform: translate(0, 0); }
+  79% { transform: translate(12px, 0); } 83% { transform: translate(44px, 12px); } 87% { transform: translate(78px, 12px); }
+  93% { transform: translate(118px, 12px); opacity: 1; } 96%, 100% { transform: translate(118px, 12px); opacity: 0; }
+}
+@keyframes v-sail { 0%, 18% { opacity: 0; } 22%, 70% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes v-furled { 0%, 18% { opacity: 1; } 22%, 70% { opacity: 0; } 74%, 100% { opacity: 1; } }
+@keyframes v-sheet1 {
+  0%, 22% { opacity: 0; transform: translate(0, 0); } 23% { opacity: 1; transform: translate(0, 0); }
+  26.5% { transform: translate(45px, -26px); } 30% { opacity: 1; transform: translate(81px, 0); } 31%, 100% { opacity: 0; transform: translate(81px, 0); }
+}
+@keyframes v-sheet2 {
+  0%, 31% { opacity: 0; transform: translate(0, 0); } 32% { opacity: 1; transform: translate(0, 0); }
+  35.5% { transform: translate(58px, -30px); } 39% { opacity: 1; transform: translate(107px, 0); } 40%, 100% { opacity: 0; transform: translate(107px, 0); }
+}
+@keyframes v-ask { 0%, 42% { opacity: 0; } 44%, 64% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes v-arrow { 0%, 46% { opacity: 0; } 48%, 64% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes v-answer { 0%, 51% { opacity: 0; } 53%, 64% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes v-auto { 0%, 42% { opacity: 0.2; } 44%, 66% { opacity: 1; } 68%, 100% { opacity: 0.2; } }
+@keyframes v-done { 0%, 67% { opacity: 0; } 69%, 75% { opacity: 1; } 77%, 100% { opacity: 0; } }
+@keyframes v-cap1 { 0%, 19% { opacity: 1; } 21%, 98% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes v-cap2 { 0%, 19% { opacity: 0; } 21%, 40% { opacity: 1; } 42%, 100% { opacity: 0; } }
+@keyframes v-cap3 { 0%, 40% { opacity: 0; } 42%, 66% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes v-cap4 { 0%, 66% { opacity: 0; } 68%, 98% { opacity: 1; } 100% { opacity: 0; } }
 
 .group-page { padding-top: 24px; max-width: 860px; }
 .group-page h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
-.group-page > .art-story { margin-top: 32px; border: 1px solid var(--line); background: var(--surface); }
-.group-page > .art-story svg { max-height: 300px; }
+.group-page > .art-voyage { margin-top: 32px; border: 1px solid var(--line); background: var(--surface); }
+.group-page > .art-voyage svg { max-height: 300px; }
 .group-install { margin-top: 48px; }
 .group-install .prose { margin-top: 16px; }
 .voyage-label { margin-top: 64px; }

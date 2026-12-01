@@ -1,8 +1,9 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
-import { art, story } from './art.mjs';
+import { art, groupArt } from './art.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -12,6 +13,11 @@ const REPO = 'kanushka/skills';
 const GH = `https://github.com/${REPO}`;
 const SITE = 'https://skills.kanushka.com';
 const SKILLS_SH = `https://www.skills.sh/${REPO}`;
+
+const assetUrl = (file) =>
+  `/${file}?v=${crypto.createHash('sha256').update(fs.readFileSync(path.join(here, 'src', file))).digest('hex').slice(0, 10)}`;
+const STYLE_URL = assetUrl('style.css');
+const SCRIPT_URL = assetUrl('site.js');
 
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
 const esc = (s) =>
@@ -230,7 +236,7 @@ function page({ title, description, urlPath, body }) {
 <meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="${STYLE_URL}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -251,7 +257,7 @@ ${body}
     <p class="foot-note">Claude, Codex and OpenAI names and marks belong to their owners and are used only to show which agent a skill runs in.</p>
   </div>
 </footer>
-<script src="/site.js" defer></script>
+<script src="${SCRIPT_URL}" defer></script>
 </body>
 </html>
 `;
@@ -261,7 +267,7 @@ const groupIntro = (g) => g.doc.intro.filter((t) => t.type === 'paragraph');
 
 function bundleCard(g) {
   return `<div class="row row-bundle">
-    ${story(g.skills.map((s) => s.name), g.title)}
+    ${groupArt(g.id)}
     <div class="bundle-text">
     <span class="row-runs">${g.skills[0].meta['Runs in'] ? inline(g.skills[0].meta['Runs in'], '.') : ''}</span>
     <div class="row-purpose">${render(groupIntro(g).slice(0, 1), g.doc.links, { fromDir: g.doc.fromDir })}</div>
@@ -302,7 +308,7 @@ function groupPage(g) {
 <div class="group-page">
   <h1>${esc(g.title)}</h1>
   <div class="lede">${render(groupIntro(g), doc.links, { fromDir: doc.fromDir })}</div>
-  ${story(g.skills.map((s) => s.name), g.title)}
+  ${groupArt(g.id)}
   <section class="group-install" aria-labelledby="install-h">
     <h2 class="label" id="install-h">Install all ${g.skills.length}</h2>
     ${cmd(g.install)}
