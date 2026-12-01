@@ -1,0 +1,384 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { marked } from 'marked';
+import { art } from './art.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const out = path.join(here, 'dist');
+
+const REPO = 'kanushka/skills';
+const GH = `https://github.com/${REPO}`;
+const SITE = 'https://skills.kanushka.com';
+const SKILLS_SH = `https://www.skills.sh/${REPO}`;
+
+const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const stripTicks = (s) => s.replace(/[`*]/g, '').trim();
+const plain = (md) => md.replace(/[`*_]/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
+
+function rewriteLinks(html, fromDir) {
+  return html.replace(/href="([^"]+)"/g, (m, href) => {
+    if (/^(https?:|mailto:|#|\/)/.test(href)) return m;
+    const [file, hash] = href.split('#');
+    const resolved = path.posix.normalize(path.posix.join(fromDir, file));
+    return `href="${GH}/blob/main/${resolved}${hash ? '#' + hash : ''}"`;
+  });
+}
+
+function render(tokens, links, { fromDir, shift = 0 }) {
+  const copy = structuredClone(tokens);
+  copy.links = links;
+  marked.walkTokens(copy, (t) => {
+    if (t.type === 'heading') t.depth = Math.min(6, t.depth + shift);
+  });
+  const html = marked
+    .parser(copy)
+    .replace(/<table>/g, '<div class="table-wrap"><table>')
+    .replace(/<\/table>/g, '</table></div>');
+  return rewriteLinks(html, fromDir);
+}
+
+const inline = (md, fromDir) => rewriteLinks(marked.parseInline(md), fromDir);
+
+function parseDoc(relPath) {
+  const tokens = marked.lexer(read(relPath));
+  const fromDir = path.posix.dirname(relPath);
+  const sections = [];
+  const intro = [];
+  let title = '';
+  let current = null;
+  for (const t of tokens) {
+    if (t.type === 'heading' && t.depth === 1) {
+      title = t.text;
+    } else if (t.type === 'heading' && t.depth === 2) {
+      current = { heading: t, title: t.text, tokens: [] };
+      sections.push(current);
+    } else if (current) {
+      current.tokens.push(t);
+    } else {
+      intro.push(t);
+    }
+  }
+  const skillRows = new Map();
+  const codeBlocks = [];
+  marked.walkTokens(tokens, (t) => {
+    if (t.type === 'code') codeBlocks.push(t.text);
+    if (t.type === 'table' && stripTicks(t.header[0].text).toLowerCase() === 'skill') {
+      for (const row of t.rows) {
+        const meta = {};
+        row.forEach((cell, i) => {
+          if (i > 0) meta[stripTicks(t.header[i].text)] = cell.text;
+        });
+        skillRows.set(stripTicks(row[0].text), meta);
+      }
+    }
+  });
+  return { relPath, fromDir, tokens, links: tokens.links, title, intro, sections, skillRows, codeBlocks };
+}
+
+function frontmatter(src) {
+  const m = src.match(/^---\n([\s\S]*?)\n---\n?/);
+  const data = {};
+  if (m) {
+    for (const line of m[1].split('\n')) {
+      const kv = line.match(/^([\w-]+):\s*(.*)$/);
+      if (kv) data[kv[1]] = kv[2].replace(/^(['"])(.*)\1$/, '$2');
+    }
+  }
+  return { data, body: m ? src.slice(m[0].length) : src };
+}
+
+const docs = fs
+  .readdirSync(path.join(root, 'docs'))
+  .filter((f) => f.endsWith('.md'))
+  .map((f) => parseDoc(`docs/${f}`));
+
+const manifest = JSON.parse(read('skills.sh.json'));
+
+function installCommand(name) {
+  const re = new RegExp(`--skill\\s+${name}(?![\\w-])`);
+  for (const doc of docs) {
+    const hit = doc.codeBlocks.find((c) => re.test(c));
+    if (hit) return hit.trim();
+  }
+  return `npx skills add ${REPO} --skill ${name}`;
+}
+
+const mentions = (raw, name) => raw.includes('`' + name + '`');
+const isTable = (t) => t.type === 'table';
+
+function overviewFor(name, doc) {
+  if (!doc) return '';
+  const opts = { fromDir: doc.fromDir };
+  const own = doc.sections.find((s) => stripTicks(s.title) === name && s.title.includes('`'));
+  if (own) return render(own.tokens, doc.links, opts);
+
+  const parts = doc.intro.filter((t) => !isTable(t));
+  for (const s of doc.sections) {
+    if (/^(install|testing)$/i.test(s.title)) continue;
+    if (mentions(s.title, name)) {
+      parts.push(s.heading, ...s.tokens);
+    } else {
+      parts.push(
+        ...s.tokens.filter((t) => ['paragraph', 'blockquote'].includes(t.type) && mentions(t.raw, name)),
+      );
+    }
+  }
+  return render(parts, doc.links, { ...opts, shift: 1 });
+}
+
+function loadSkill(name, group) {
+  const dir = `skills/${name}`;
+  const { data, body } = frontmatter(read(dir, 'SKILL.md'));
+  const doc = docs.find((d) => d.skillRows.has(name));
+  const meta = { ...(doc?.skillRows.get(name) ?? {}) };
+  const purposeMd = meta.Purpose ?? data.description ?? '';
+  delete meta.Purpose;
+  for (const k of Object.keys(meta)) if (/^[—–-]?$/.test(meta[k].trim())) delete meta[k];
+  const experimental = /experimental/i.test(meta.Status ?? '') || /experimental/i.test(group.title);
+  if (!meta.Status && experimental) meta.Status = 'Experimental';
+  const install = installCommand(name);
+  const bodyTokens = marked.lexer(body);
+  return {
+    name,
+    dir,
+    group,
+    doc,
+    meta,
+    experimental,
+    description: data.description ?? '',
+    purposeHtml: inline(purposeMd, doc?.fromDir ?? '.'),
+    purposeText: plain(purposeMd),
+    install,
+    installOneLine: install.replace(/\s*\\\n\s*/g, ' '),
+    overviewHtml: overviewFor(name, doc),
+    skillMdHtml: render(bodyTokens, bodyTokens.links, { fromDir: dir, shift: 1 }),
+    files: fs.readdirSync(path.join(root, dir)).filter((f) => !f.startsWith('.')).sort(),
+  };
+}
+
+const groups = manifest.groupings.map((g) => {
+  const group = { title: g.title, description: g.description, id: g.title.toLowerCase().replace(/\W+/g, '-') };
+  group.skills = g.skills.map((n) => loadSkill(n, group));
+  return group;
+});
+const skills = groups.flatMap((g) => g.skills);
+
+const readmeTokens = marked.lexer(read('README.md'));
+const readme = { title: '', intro: [], install: [] };
+{
+  let section = null;
+  for (const t of readmeTokens) {
+    if (t.type === 'heading' && t.depth === 1) readme.title = t.text;
+    else if (t.type === 'heading' && t.depth === 2) section = t.text;
+    else if (section === null && t.type === 'paragraph' && !t.raw.startsWith('[![')) readme.intro.push(t);
+    else if (section === 'Install') readme.install.push(t);
+  }
+}
+const readmeHtml = (tokens) => render(tokens, readmeTokens.links, { fromDir: '.', shift: 1 });
+
+const cmd = (text, { oneLine = false } = {}) => `
+<div class="cmd${oneLine ? ' cmd-line' : ''}">
+  <span class="cmd-prompt" aria-hidden="true">$</span>
+  <pre><code>${esc(text).replace(/\S+/g, (tok) => `<span class="tok">${tok}</span>`)}</code></pre>
+  <button class="cmd-copy" type="button" data-copy="${esc(text.replace(/\s*\\\n\s*/g, ' '))}">Copy</button>
+</div>`;
+
+const badge = (s) => (s.experimental ? ' <span class="badge">Experimental</span>' : '');
+
+function page({ title, description, urlPath, body }) {
+  const canonical = SITE + urlPath;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${canonical}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="wordmark" href="/"><span>kanushka</span><span class="slash" aria-hidden="true">/</span><span>skills</span></a>
+  <nav aria-label="Elsewhere">
+    <a href="${GH}">GitHub</a>
+    <a href="${SKILLS_SH}">skills.sh</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+${body}
+</main>
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>Generated from the README, docs and SKILL.md files in <a href="${GH}">${REPO}</a>.</p>
+    <p><a href="${GH}/blob/main/LICENSE">MIT licence</a></p>
+    <p class="foot-note">Claude, Codex and OpenAI names and marks belong to their owners and are used only to show which agent a skill runs in.</p>
+  </div>
+</footer>
+<script src="/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function homePage() {
+  const groupHtml = groups
+    .map(
+      (g) => `
+<section class="group" id="${g.id}" aria-labelledby="${g.id}-h">
+  <h2 id="${g.id}-h">${esc(g.title)}</h2>
+  <p class="group-desc">${esc(g.description)}</p>
+  <ul class="rows">
+    ${g.skills
+      .map(
+        (s) => `<li class="row">
+      ${art(s.name)}
+      <div class="row-head">
+        <h3><a href="/${s.name}/">${s.name}</a>${badge(s)}</h3>
+        <span class="row-runs">${s.meta['Runs in'] ? inline(s.meta['Runs in'], '.') : ''}</span>
+      </div>
+      <p class="row-purpose">${s.purposeHtml}</p>
+      ${cmd(s.installOneLine, { oneLine: true })}
+    </li>`,
+      )
+      .join('\n    ')}
+  </ul>
+</section>`,
+    )
+    .join('\n');
+
+  const body = `
+<section class="hero">
+  <h1>${esc(readme.title)}</h1>
+  <div class="lede">${readmeHtml(readme.intro)}</div>
+  <ul class="facts">
+    <li>${skills.length} skills</li>
+    <li>${groups.length} groups</li>
+    <li><a href="${GH}">Source on GitHub</a></li>
+  </ul>
+</section>
+${groupHtml}
+<section class="prose install" id="install" aria-labelledby="install-h">
+  <h2 id="install-h">Install</h2>
+  ${readmeHtml(readme.install)}
+</section>`;
+  return page({
+    title: `${readme.title} — kanushka/skills`,
+    description: plain(readme.intro.map((t) => t.text).join(' ')),
+    urlPath: '/',
+    body,
+  });
+}
+
+function skillPage(s) {
+  const facts = [
+    ...Object.entries(s.meta).map(([k, v]) => [k, inline(v, s.doc?.fromDir ?? '.')]),
+    ['Group', `<a href="/#${s.group.id}">${esc(s.group.title)}</a>`],
+    ['Repository', `<a href="${GH}">${REPO}</a>`],
+    [
+      'Files',
+      s.files.map((f) => `<a href="${GH}/blob/main/${s.dir}/${f}">${esc(f)}</a>`).join('<br>'),
+    ],
+    ['Also on', `<a href="${SKILLS_SH}/${s.name}">skills.sh</a>`],
+  ];
+  const body = `
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/">skills</a><span aria-hidden="true">/</span><a href="/#${s.group.id}">${esc(s.group.title.toLowerCase())}</a><span aria-hidden="true">/</span><span aria-current="page">${s.name}</span>
+</nav>
+<div class="detail">
+  <div class="detail-main">
+    <h1>${s.name}${badge(s)}</h1>
+    <p class="purpose">${s.purposeHtml}</p>
+    ${art(s.name)}
+    <section aria-labelledby="install-h">
+      <h2 class="label" id="install-h">Installation</h2>
+      ${cmd(s.install)}
+    </section>
+    ${
+      s.overviewHtml.trim()
+        ? `<section aria-labelledby="overview-h">
+      <h2 class="label" id="overview-h">Overview</h2>
+      <div class="prose">${s.overviewHtml}</div>
+    </section>`
+        : ''
+    }
+    <section aria-labelledby="skillmd-h">
+      <h2 class="label label-raw" id="skillmd-h">SKILL.md</h2>
+      <div class="prose skillmd" data-collapsible>${s.skillMdHtml}</div>
+    </section>
+  </div>
+  <aside class="rail" aria-label="Skill details">
+    <dl>
+      ${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('\n      ')}
+    </dl>
+  </aside>
+</div>`;
+  return page({
+    title: `${s.name} — kanushka/skills`,
+    description: s.purposeText,
+    urlPath: `/${s.name}/`,
+    body,
+  });
+}
+
+function notFoundPage() {
+  return page({
+    title: 'Page not found — kanushka/skills',
+    description: 'No page at this address.',
+    urlPath: '/404',
+    body: `
+<section class="hero">
+  <h1>No page at this address</h1>
+  <div class="lede"><p>The skill may have been renamed or removed. <a href="/">See all ${skills.length} skills</a>.</p></div>
+</section>`,
+  });
+}
+
+function write(rel, content) {
+  const file = path.join(out, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
+
+fs.rmSync(out, { recursive: true, force: true });
+write('index.html', homePage());
+for (const s of skills) write(`${s.name}/index.html`, skillPage(s));
+write('404.html', notFoundPage());
+write(
+  'sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...skills.map((s) => `/${s.name}/`)]
+    .map((u) => `  <url><loc>${SITE}${u}</loc></url>`)
+    .join('\n')}\n</urlset>\n`,
+);
+write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+write(
+  '_headers',
+  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
+);
+
+for (const f of fs.readdirSync(path.join(here, 'src'))) {
+  fs.copyFileSync(path.join(here, 'src', f), path.join(out, f));
+}
+const fonts = {
+  'instrument-sans.woff2': '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2',
+  'plex-mono-400.woff2': '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2',
+  'plex-mono-500.woff2': '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
+};
+fs.mkdirSync(path.join(out, 'fonts'), { recursive: true });
+for (const [name, src] of Object.entries(fonts)) {
+  fs.copyFileSync(path.join(here, 'node_modules', src), path.join(out, 'fonts', name));
+}
+
+console.log(`Built ${skills.length} skill pages + home → ${path.relative(root, out)}`);
