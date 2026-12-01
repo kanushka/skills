@@ -238,3 +238,61 @@ code, pre, kbd { font-family: var(--mono); }
 @keyframes art-scan { from { transform: translateY(-34px); } to { transform: translateY(14px); } }
 @keyframes art-pulse { from { opacity: 1; } to { opacity: 0.35; } }
 @keyframes art-pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+.row-bundle { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 28px; }
+.row-bundle .art { margin-bottom: 18px; }
+.row-bundle .cmd { grid-column: 1 / -1; }
+.bundle-text { display: flex; flex-direction: column; }
+.bundle-link { margin: auto 0 18px; font-size: 15px; font-weight: 500; color: var(--accent); text-decoration: none; }
+.bundle-link:hover { text-decoration: underline; }
+.bundle-skills { list-style: none; display: grid; gap: 8px; margin: 0 0 18px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.bundle-skills a { font: 500 14px/1.5 var(--mono); color: var(--accent); text-decoration: none; margin-right: 6px; }
+.bundle-skills a:hover { text-decoration: underline; }
+.row-bundle .row-purpose p { margin: 0; }
+.part-of { color: var(--muted); }
+.part-of a { color: var(--accent); }
+
+.art-story { position: relative; }
+.story-frame:not(:first-child) { opacity: 0; }
+.story-steps {
+  list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px;
+  padding: 0 18px 14px; margin-top: -4px; font: 400 12.5px/1.4 var(--mono); color: var(--dim);
+}
+.story-steps li:first-child { color: var(--accent); }
+.story-steps li + li::before { content: "→"; margin-right: 18px; color: var(--line); }
+@media (prefers-reduced-motion: no-preference) {
+  .story-frame, .story-steps li {
+    animation: 16s linear infinite paused;
+    animation-delay: calc(var(--i) * 4s - 16s);
+  }
+  .story-frame { animation-name: story-frame; }
+  .story-steps li { animation-name: story-step; }
+  .art.in-view .story-frame, .art.in-view .story-steps li { animation-play-state: running; }
+}
+@keyframes story-frame { 0%, 22% { opacity: 1; } 25%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes story-step { 0%, 24% { color: var(--accent); } 25%, 99.9% { color: var(--dim); } }
+
+.group-page { padding-top: 24px; max-width: 860px; }
+.group-page h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+.group-page > .art-story { margin-top: 32px; border: 1px solid var(--line); background: var(--surface); }
+.group-page > .art-story svg { max-height: 300px; }
+.group-install { margin-top: 48px; }
+.group-install .prose { margin-top: 16px; }
+.voyage-label { margin-top: 64px; }
+.voyage-step { padding: 32px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
+.voyage-step:last-child { border-bottom: 0; }
+.voyage-head { display: flex; align-items: baseline; gap: 14px; }
+.voyage-num { font: 400 13px/1 var(--mono); color: var(--accent); }
+.voyage-head h2 { font: 600 26px/1.2 var(--mono); letter-spacing: -0.02em; }
+.voyage-more { margin-left: auto; font: 400 13px/1.4 var(--mono); color: var(--accent); text-decoration: none; }
+.voyage-more:hover { text-decoration: underline; }
+.voyage-body { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; margin-top: 20px; align-items: start; }
+.voyage-body .art { border: 1px solid var(--line); background: var(--surface); }
+.voyage-purpose { color: var(--fg); font-size: 17px; line-height: 1.5; }
+@media (max-width: 860px) {
+  .row-bundle { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .voyage-body { grid-template-columns: minmax(0, 1fr); }
+  .voyage-body .art { max-width: 420px; }
+}

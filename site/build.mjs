@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
-import { art } from './art.mjs';
+import { art, story } from './art.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -163,6 +163,13 @@ function loadSkill(name, group) {
 const groups = manifest.groupings.map((g) => {
   const group = { title: g.title, description: g.description, id: g.title.toLowerCase().replace(/\W+/g, '-') };
   group.skills = g.skills.map((n) => loadSkill(n, group));
+  const doc = docs.find((d) => d.title === g.title);
+  const installs = new Set(group.skills.map((s) => s.install));
+  if (doc && group.skills.length > 1 && installs.size === 1) {
+    group.doc = doc;
+    group.install = [...installs][0];
+    group.url = `/${group.id}/`;
+  }
   return group;
 });
 const skills = groups.flatMap((g) => g.skills);
@@ -233,6 +240,68 @@ ${body}
 `;
 }
 
+const groupIntro = (g) => g.doc.intro.filter((t) => t.type === 'paragraph');
+
+function bundleCard(g) {
+  return `<div class="row row-bundle">
+    ${story(g.skills.map((s) => s.name), g.title)}
+    <div class="bundle-text">
+    <span class="row-runs">${g.skills[0].meta['Runs in'] ? inline(g.skills[0].meta['Runs in'], '.') : ''}</span>
+    <div class="row-purpose">${render(groupIntro(g).slice(0, 1), g.doc.links, { fromDir: g.doc.fromDir })}</div>
+    <ul class="bundle-skills">
+      ${g.skills.map((s) => `<li><a href="${g.url}#${s.name}">${s.name}</a> ${s.purposeHtml}</li>`).join('\n      ')}
+    </ul>
+    <a class="bundle-link" href="${g.url}">See how the ${g.skills.length} work together →</a>
+    </div>
+    ${cmd(g.install.replace(/\s*\\\n\s*/g, ' '), { oneLine: true })}
+  </div>`;
+}
+
+function groupPage(g) {
+  const doc = g.doc;
+  const req = doc.sections.find((s) => /^requirements$/i.test(s.title));
+  const steps = g.skills
+    .map(
+      (s, i) => `<section class="voyage-step" id="${s.name}" aria-labelledby="${s.name}-h">
+    <div class="voyage-head">
+      <span class="voyage-num">${String(i + 1).padStart(2, '0')}</span>
+      <h2 id="${s.name}-h">${s.name}</h2>
+      <a class="voyage-more" href="/${s.name}/">SKILL.md →</a>
+    </div>
+    <div class="voyage-body">
+      ${art(s.name)}
+      <div class="prose">
+        <p class="voyage-purpose">${s.purposeHtml}</p>
+        ${s.overviewHtml}
+      </div>
+    </div>
+  </section>`,
+    )
+    .join('\n  ');
+  const body = `
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/">skills</a><span aria-hidden="true">/</span><span aria-current="page">${esc(g.title.toLowerCase())}</span>
+</nav>
+<div class="group-page">
+  <h1>${esc(g.title)}</h1>
+  <div class="lede">${render(groupIntro(g), doc.links, { fromDir: doc.fromDir })}</div>
+  ${story(g.skills.map((s) => s.name), g.title)}
+  <section class="group-install" aria-labelledby="install-h">
+    <h2 class="label" id="install-h">Install all ${g.skills.length}</h2>
+    ${cmd(g.install)}
+    ${req ? `<div class="prose">${render(req.tokens, doc.links, { fromDir: doc.fromDir })}</div>` : ''}
+  </section>
+  <h2 class="label voyage-label">How to use each skill</h2>
+  ${steps}
+</div>`;
+  return page({
+    title: `${g.title} — kanushka/skills`,
+    description: plain(groupIntro(g).map((t) => t.text).join(' ')),
+    urlPath: g.url,
+    body,
+  });
+}
+
 function homePage() {
   const groupHtml = groups
     .map(
@@ -240,7 +309,7 @@ function homePage() {
 <section class="group" id="${g.id}" aria-labelledby="${g.id}-h">
   <h2 id="${g.id}-h">${esc(g.title)}</h2>
   <p class="group-desc">${esc(g.description)}</p>
-  <ul class="rows">
+  ${g.url ? bundleCard(g) : `<ul class="rows">
     ${g.skills
       .map(
         (s) => `<li class="row">
@@ -254,7 +323,7 @@ function homePage() {
     </li>`,
       )
       .join('\n    ')}
-  </ul>
+  </ul>`}
 </section>`,
     )
     .join('\n');
@@ -285,7 +354,7 @@ ${groupHtml}
 function skillPage(s) {
   const facts = [
     ...Object.entries(s.meta).map(([k, v]) => [k, inline(v, s.doc?.fromDir ?? '.')]),
-    ['Group', `<a href="/#${s.group.id}">${esc(s.group.title)}</a>`],
+    ['Group', `<a href="${s.group.url ?? `/#${s.group.id}`}">${esc(s.group.title)}</a>`],
     ['Repository', `<a href="${GH}">${REPO}</a>`],
     [
       'Files',
@@ -295,7 +364,7 @@ function skillPage(s) {
   ];
   const body = `
 <nav class="crumbs" aria-label="Breadcrumb">
-  <a href="/">skills</a><span aria-hidden="true">/</span><a href="/#${s.group.id}">${esc(s.group.title.toLowerCase())}</a><span aria-hidden="true">/</span><span aria-current="page">${s.name}</span>
+  <a href="/">skills</a><span aria-hidden="true">/</span><a href="${s.group.url ?? `/#${s.group.id}`}">${esc(s.group.title.toLowerCase())}</a><span aria-hidden="true">/</span><span aria-current="page">${s.name}</span>
 </nav>
 <div class="detail">
   <div class="detail-main">
@@ -304,7 +373,11 @@ function skillPage(s) {
     ${art(s.name)}
     <section aria-labelledby="install-h">
       <h2 class="label" id="install-h">Installation</h2>
-      ${cmd(s.install)}
+      ${
+        s.group.url
+          ? `<p class="part-of">Part of <a href="${s.group.url}">${esc(s.group.title)}</a>: install all ${s.group.skills.length} skills together, and see how they work as one.</p>`
+          : cmd(s.install)
+      }
     </section>
     ${
       s.overviewHtml.trim()
@@ -355,10 +428,11 @@ function write(rel, content) {
 fs.rmSync(out, { recursive: true, force: true });
 write('index.html', homePage());
 for (const s of skills) write(`${s.name}/index.html`, skillPage(s));
+for (const g of groups) if (g.url) write(`${g.url.slice(1)}index.html`, groupPage(g));
 write('404.html', notFoundPage());
 write(
   'sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...skills.map((s) => `/${s.name}/`)]
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...groups.filter((g) => g.url).map((g) => g.url), ...skills.map((s) => `/${s.name}/`)]
     .map((u) => `  <url><loc>${SITE}${u}</loc></url>`)
     .join('\n')}\n</urlset>\n`,
 );

@@ -236,3 +236,13 @@ export function art(name) {
   if (!scene) return '';
   return `<figure class="art"><svg viewBox="0 0 280 120" role="img" aria-label="${esc(scene.alt)}">${scene.body}</svg></figure>`;
 }
+
+export function story(names, label) {
+  const frames = names.filter((n) => scenes[n]);
+  const alt = `${label}: ${frames.map((n) => scenes[n].alt).join(' ')}`;
+  return `<figure class="art art-story"><svg viewBox="0 0 280 120" role="img" aria-label="${esc(alt)}">${frames
+    .map((n, i) => `<g class="story-frame" style="--i:${i}">${scenes[n].body}</g>`)
+    .join('')}</svg><ol class="story-steps" aria-hidden="true">${frames
+    .map((n, i) => `<li style="--i:${i}">${n}</li>`)
+    .join('')}</ol></figure>`;
+}
