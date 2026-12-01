@@ -25,6 +25,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest evals/test_skill_eval.py
 status=0
 for s in "${suites[@]}"; do
   echo "::group::$s ($mode, $model/$effort, x$reps)"
+  out="evals/results/$s-$mode"
+  rm -f "$out/summary.json"
   python3 evals/skill_eval.py run \
     --provider claude \
     --cases "evals/cases/$s.json" \
@@ -32,8 +34,9 @@ for s in "${suites[@]}"; do
     --model "$model" \
     --effort "$effort" \
     --repetitions "$reps" \
-    --output-dir "evals/results/$s-$mode" > /dev/null || status=1
-  python3 - "evals/results/$s-$mode/summary.json" <<'EOF'
+    --output-dir "$out" > /dev/null || status=1
+  if [[ -f "$out/summary.json" ]]; then
+    python3 - "$out/summary.json" <<'EOF'
 import json, sys
 d = json.load(open(sys.argv[1]))
 rates = d["case_pass_rates"]
@@ -42,6 +45,10 @@ for case, rate in rates.items():
     if rate < 1:
         print(f"  {case}: {rate:.2f}")
 EOF
+  else
+    echo "::error::$s: no summary written; the run crashed before grading"
+    status=1
+  fi
   echo "::endgroup::"
 done
 exit $status

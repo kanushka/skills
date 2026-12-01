@@ -174,6 +174,10 @@ The Codex suites need `--provider codex` and are not part of `all`.
 
 ## GitHub Actions
 
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+the unit tests, `shellcheck`, `actionlint`, and `claude plugin validate`. It
+makes no model calls and needs no credentials.
+
 `.github/workflows/evals.yml` runs `evals/run.sh` on demand only (Actions →
 Evals → Run workflow, from `main`), never on push or pull requests. Pick the
 suite, mode, model, effort and repetitions in the form. Results are uploaded as
