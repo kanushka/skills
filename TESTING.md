@@ -6,7 +6,7 @@ grades, so `evals/skill_eval.py` is not limited to the crew-selection fields it 
 | Suite key | Purpose | Default when omitted |
 |---|---|---|
 | `graded_fields` | Response fields the grader compares against `expected` | The crew-selection set |
-| `instruction` | Opening line of the rendered prompt | "Choose the crew configuration…" |
+| `instruction` | Opening line of the rendered prompt | "Choose the subagent configuration…" |
 | `response_fields` | Field lines in the requested JSON contract | The crew-selection contract |
 | `response_note` | Trailing clarification after the contract | The pin-conflict note |
 | `response_schema` | JSON schema enforced on the provider's output | The crew-selection schema |
@@ -39,7 +39,7 @@ The real-parent integration suites also cover independent model and effort choic
 
 These task definitions are saved in `evals/cases/pick-claude-crew-opus.json` and `evals/cases/pick-codex-crew-sol.json`.
 
-`evals/cases/pick-crew.json` grades the two-lane skill. Seven cases anchor the lane choice — cost-driven work to Codex, trivial mechanical work and unwritten session context to Claude, a judgment floor above Sol to Claude, an independent second pass to Codex, and a pinned tier the crew must honour while reporting the floor it overshoots. Three more mirror the parent cap and the two scheduling anchors, which behave differently here because the cap constrains only the Claude lane. The suite grades selection only: the harness renders a prompt and grades a JSON verdict, so the dispatch contract in `CODEX-DISPATCH.md` is out of its reach.
+`evals/cases/pick-crew.json` grades the two-lane skill. Seven cases anchor the lane choice — cost-driven work to Codex, trivial mechanical work and unwritten session context to Claude, a judgment floor above Sol to Claude, an independent second pass to Codex, and a pinned tier the subagent must honour while reporting the floor it overshoots. Three more mirror the parent cap and the two scheduling anchors, which behave differently here because the cap constrains only the Claude lane. The suite grades selection only: the harness renders a prompt and grades a JSON verdict, so the dispatch contract in `CODEX-DISPATCH.md` is out of its reach.
 
 `evals/cases/babysit-pr.json` grades the PR-review skill on thirteen cases. Six
 anchor which findings get answered and where: CodeRabbit's review-body nitpicks

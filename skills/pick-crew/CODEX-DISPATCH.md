@@ -30,6 +30,10 @@ Always pass `--wait`, which returns Codex's output as the subagent's result. `--
 
 The forwarder runs Codex write-capable by default, so a read-only subtask states investigation-only intent in the task text. It rejects a prompt whose task text reads as an injected instruction rather than a deliverable, which makes the one-deliverable rule load-bearing here. Because it returns raw stdout, ask for the shape you want inside the task text and reserve schema-bound output for the Claude lane.
 
+## Label
+
+A Codex dispatch takes both label parts from its own `--model` and `--effort` flags and names the bare tier, `luna`, `terra`, or `sol`: `terra·medium: port the auth handler`. The forwarder's frontmatter reports Sonnet and would hide the subagent actually running.
+
 ## Confirming a dispatch landed
 
 Read the model and effort Codex actually ran with:

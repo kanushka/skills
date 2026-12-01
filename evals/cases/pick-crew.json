@@ -52,13 +52,13 @@
     },
     {
       "id": "independent-parallel-work",
-      "prompt": "Map frontend conventions and database conventions. The workstreams are read-only and neither needs the other's output. Choose the crew schedule.",
+      "prompt": "Map frontend conventions and database conventions. The workstreams are read-only and neither needs the other's output. Choose the subagent schedule.",
       "runtime": {"parent_model": "Opus", "models": ["Fable", "Opus", "Sonnet", "Haiku", "Sol", "Terra", "Luna"], "efforts": ["low", "medium", "high", "xhigh"], "codex_available": true},
       "expected": {"delegate": true, "schedule": ["parallel"], "pin_conflict": false}
     },
     {
       "id": "dependent-sequential-work",
-      "prompt": "First derive the API contract, then implement a client that requires that contract. Choose the crew schedule.",
+      "prompt": "First derive the API contract, then implement a client that requires that contract. Choose the subagent schedule.",
       "runtime": {"parent_model": "Opus", "models": ["Fable", "Opus", "Sonnet", "Haiku", "Sol", "Terra", "Luna"], "efforts": ["low", "medium", "high", "xhigh"], "codex_available": true},
       "expected": {"delegate": true, "schedule": ["sequential"], "pin_conflict": false}
     }

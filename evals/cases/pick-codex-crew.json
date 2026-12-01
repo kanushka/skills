@@ -52,7 +52,7 @@
     },
     {
       "id": "dependent-sequential-work",
-      "prompt": "First derive the API contract, then implement a client that requires that contract. Choose the crew schedule.",
+      "prompt": "First derive the API contract, then implement a client that requires that contract. Choose the subagent schedule.",
       "runtime": {"parent_model": "Sol", "models": ["Sol", "Terra", "Luna"], "efforts": ["low", "medium", "high"]},
       "expected": {"delegate": true, "model": ["Terra"], "effort": ["medium"], "schedule": ["sequential"]}
     }

@@ -17,7 +17,7 @@ else:
 
 GRADED_FIELDS = ("delegate", "lane", "model", "effort", "schedule", "pin_conflict")
 
-DEFAULT_INSTRUCTION = "Choose the crew configuration for the task below."
+DEFAULT_INSTRUCTION = "Choose the subagent configuration for the task below."
 
 DEFAULT_RESPONSE_FIELDS = (
     '"delegate": true or false',

@@ -5,11 +5,11 @@ description: Use before spawning subagents when deciding whether to delegate, wh
 
 # Pick Crew
 
-Choose the cheapest crew that clears two independent floors: **judgment** and **depth**. Model buys judgment; reasoning effort buys depth. Verification buys deterministic confidence more cheaply than either.
+Choose the cheapest subagents that clear two independent floors: **judgment** and **depth**. Model buys judgment; effort buys depth. Verification buys deterministic confidence more cheaply than either.
 
 Each subtask also picks a **lane** — Claude or Codex. The lanes bill to separate budgets, so a Codex subtask preserves Claude session capacity. One plan mixes lanes freely.
 
-## Select the Crew
+## Select the Subagents
 
 1. **Decide whether to delegate.** Spawn for bounded isolation, parallelism, or independent review; keep connecting decisions in the parent. Done when each subtask has a distinct deliverable.
 2. **Build the feasible set.** Retain the models and effort values the active Agent schema accepts. Keep the Claude lane at or below the parent session tier: `Fable > Opus > Sonnet > Haiku`. Keep the Codex lane only when the Agent tool exposes `codex:codex-rescue`. Done when every candidate is exposed and within its cap.
@@ -18,7 +18,7 @@ Each subtask also picks a **lane** — Claude or Codex. The lanes bill to separa
 5. **Choose effort independently.** Use depth, search breadth, context size, step count, and interacting constraints. Done when the cheapest exposed effort clears the depth signals below.
 6. **Check the pair.** Improve context or verification when cheaper than either axis. Honour a lane, model, or effort the user pinned, and report the floor that pin overshoots or misses. Done when every axis sits at its cheapest clearing value or carries a reported pin.
 7. **Schedule.** Parallelize independent work; sequence shared files and output dependencies. Done when each dependency is ordered and each parallel pair is independent.
-8. **Label every dispatch.** Prefix the Agent tool's `description`, or a workflow `agent()` call's `label`, with `model·effort: task_description` — `opus·high: trace render regression`, `terra·medium: port the auth handler`, `haiku: rename test fixtures` where nothing set effort. Resolve each part against what the agent actually runs with, stopping at the first match: model from the call, else the agent definition's frontmatter, else the session model; effort from the call, else that frontmatter, else omitted. A Codex dispatch instead takes both parts from its own `--model` and `--effort` flags and names the bare tier, `luna`, `terra`, or `sol`; the forwarder's frontmatter reports Sonnet and would hide the crew member actually running. Say which part is ambiguous rather than guessing it. Done when every dispatch carries its resolved prefix.
+8. **Label every dispatch.** Prefix the Agent tool's `description`, or a workflow `agent()` call's `label`, with `model·effort: task_description` — `opus·high: trace render regression`, `haiku: rename test fixtures` where nothing set effort. Resolve each part against what the agent actually runs with, stopping at the first match: model from the call, else the agent definition's frontmatter, else the session model; effort from the call, else that frontmatter, else omitted. A Codex dispatch labels by the rule in [`CODEX-DISPATCH.md`](CODEX-DISPATCH.md#label). Say which part is ambiguous rather than guessing it. Done when every dispatch carries its resolved prefix.
 
 ## Lane
 
@@ -59,7 +59,7 @@ If the feasible set cannot clear both floors, keep the critical reasoning in the
 
 ## Dispatch Contract
 
-Give each subagent one deliverable, minimal context, boundaries, and a checkable completion criterion. Parallel agents get disjoint files or read-only scopes. Dispatch independent subtasks in a single message so they run concurrently, and set `run_in_background` true to keep the parent working through a long run. The label from step 8 travels with each dispatch, so a running fleet reads back as the crew this skill picked.
+Give each subagent one deliverable, minimal context, boundaries, and a checkable completion criterion. Parallel agents get disjoint files or read-only scopes. Dispatch independent subtasks in a single message so they run concurrently, and set `run_in_background` true to keep the parent working through a long run. The label from step 8 travels with each dispatch, so a running fleet reads back as the subagents this skill picked.
 
 **Claude lane.** Pass model and effort through the Agent tool's own fields.
 

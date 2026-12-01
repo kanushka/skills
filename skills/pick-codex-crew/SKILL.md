@@ -5,9 +5,9 @@ description: Use before spawning Codex subagents when deciding whether to delega
 
 # Pick Codex Crew
 
-Choose the cheapest crew that clears two independent floors: **judgment** and **depth**. Model buys judgment; reasoning effort buys depth. Verification buys deterministic confidence more cheaply than either.
+Choose the cheapest subagents that clear two independent floors: **judgment** and **depth**. Model buys judgment; effort buys depth. Verification buys deterministic confidence more cheaply than either.
 
-## Select the Crew
+## Select the Subagents
 
 1. **Decide whether to delegate.** Spawn for bounded isolation, parallelism, or independent review; keep connecting decisions in the parent. Done when each subtask has a distinct deliverable.
 2. **Build the feasible set.** Read `spawn_agent` or the active schema and retain accepted values within the session cap: `Sol > Terra > Luna`. Done when every candidate is exposed and at or below the parent tier.
@@ -44,4 +44,4 @@ If the feasible set cannot clear both floors, keep the critical reasoning in the
 
 ## Dispatch Contract
 
-Give each subagent one deliverable, minimal context, boundaries, and a checkable completion criterion. Pass `model` and `reasoning_effort` through actual fields. Parallel agents get disjoint files or read-only scopes. The name from step 7 travels with each dispatch, so a running fleet reads back as the crew this skill picked.
+Give each subagent one deliverable, minimal context, boundaries, and a checkable completion criterion. Pass `model` and `reasoning_effort` through actual fields. Parallel agents get disjoint files or read-only scopes. The name from step 7 travels with each dispatch, so a running fleet reads back as the subagents this skill picked.
