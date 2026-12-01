@@ -56,15 +56,7 @@ The Claude desktop app's Code tab, for its linked sessions and artifacts. Instal
 ## Install
 
 ```bash
-npx skills add kanushka/skills --skill captain --agent claude-code
-```
-
-```bash
-npx skills add kanushka/skills --skill crew --agent claude-code
-```
-
-```bash
-npx skills add kanushka/skills --skill autopilot --agent claude-code
+npx skills add kanushka/skills --skill captain --skill crew --skill autopilot --agent claude-code
 ```
 
 ## Testing
