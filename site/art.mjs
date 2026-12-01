@@ -94,6 +94,26 @@ const sheet = (x, y, w, h, rows) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--surface)" stroke="${FG}" stroke-width="2"/>` +
   Array.from({ length: rows }, (_, i) => `<path d="M${x + 6} ${y + 8 + i * 7}h${(w - 12) * (i % 2 ? 0.6 : 1)}" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>`).join('');
 
+function ship(x, w, { mast = x + w * 0.55, furled = false } = {}) {
+  const l = mast - 30;
+  const r = mast + 30;
+  const sail = furled
+    ? `<rect x="${l}" y="10" width="60" height="8" rx="4" fill="var(--surface)" stroke="${FG}" stroke-width="2"/><path d="M${l + 14} 9v10M${mast} 9v10M${r - 14} 9v10" stroke="${ACCENT}" stroke-width="2.5" stroke-linecap="round"/>`
+    : `<path d="M${l} 14H${r}Q${r + 10} 44 ${r} 74H${l}Q${l + 10} 44 ${l} 14z" fill="var(--surface)" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/><path d="M${mast - 10} 14Q${mast} 44 ${mast - 10} 74M${mast + 10} 14Q${mast + 20} 44 ${mast + 10} 74" fill="none" stroke="${LINE}" stroke-width="2"/>`;
+  return `<path d="M${mast} 84V2" stroke="${FG}" stroke-width="2.5" stroke-linecap="round"/><path d="M${mast + 1} 3l14 4 -14 4z" fill="${ACCENT}"/>
+  <path d="M${l - 2} 12H${r + 2}" stroke="${FG}" stroke-width="2.5" stroke-linecap="round"/>${sail}${hull(x, 84, w, 20)}`;
+}
+
+const helm = (cx, cy) =>
+  `<path d="M${cx} ${cy}V84" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>${wheel(cx, cy, 11)}`;
+
+const logbook = (cx, y) =>
+  `<path d="M${cx} ${y + 22}V84" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M${cx - 26} ${y}q13 -5 26 0v24q-13 -5 -26 0zM${cx} ${y}q13 -5 26 0v24q-13 -5 -26 0z" fill="var(--surface)" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M${cx - 21} ${y + 8}q8 -3 16 0M${cx - 21} ${y + 15}q8 -3 16 0M${cx + 5} ${y + 8}q8 -3 16 0" fill="none" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>
+  <g class="art-pulse"><path d="M${cx + 5} ${y + 15}q5 -2 10 -1" fill="none" stroke="${ACCENT}" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/></g>
+  <path d="M${cx + 18} ${y - 5}v14l3 -3 3 3v-12" fill="${ACCENT}"/>`;
+
 const scenes = {
   'pick-claude-crew': {
     alt: 'A lead bot sizes up three Claude subagents of different capability and picks the middle one at medium effort.',
@@ -155,51 +175,57 @@ const scenes = {
       ${bubble(204, 45, 66, 30, { on: true })}`,
   },
   captain: {
-    alt: 'A captain bot at the helm holds the course, with the logbook open beside the wheel.',
+    alt: 'The captain bot stands at the helm of the ship, steering, with the logbook open on its stand.',
     body: `
       ${waves(108)}
       ${claude(10, 8, 18)}
-      ${bot(58, 96, 1.2)}${hat(58, 96, 1.2)}
-      ${wheel(128, 62, 22)}
-      <path d="M182 30q20 -8 40 0v60q-20 -8 -40 0z" fill="var(--surface)" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M222 30q20 -8 40 0v60q-20 -8 -40 0z" fill="var(--surface)" stroke="${FG}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M190 42q12 -4 24 0M190 54q12 -4 24 0M190 66q8 -3 16 -1" fill="none" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>
-      <path d="M230 42q12 -4 24 0M230 54q12 -4 24 0" fill="none" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>
-      <g class="art-pulse"><path d="M230 68q8 -3 16 -1" fill="none" stroke="${ACCENT}" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/></g>
-      <path d="M248 22v22l5 -4 5 4v-20" fill="${ACCENT}"/>`,
+      ${ship(14, 252, { mast: 160 })}
+      ${bot(64, 84, 1)}${hat(64, 84, 1)}
+      ${helm(106, 58)}
+      ${logbook(230, 46)}`,
   },
   crew: {
-    alt: 'A small boat with one crew bot sails out from the captain’s ship carrying a brief.',
-    body: `
-      ${bot(52, 80, 0.9)}${hat(52, 80, 0.9)}
-      ${hull(8, 76, 96, 26)}
-      ${curve('M108 62C136 40 160 40 186 58', 189, 61, 0.75)}
-      <g class="art-pop">${sheet(134, 12, 28, 30, 3)}</g>
-      <g class="art-bob">
-        <path d="M222 30V84" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
-        <path d="M226 32L256 78H226z" fill="${ACCENT}"/>
-        ${bot(206, 86, 0.5)}
-        ${hull(186, 84, 78, 16)}
-      </g>
-      ${claude(250, 8, 18)}
-      ${waves(108)}`,
-  },
-  'stand-down': {
-    alt: 'The captain bot watches two crew boats moored at the dock, sails furled, each marked done.',
+    alt: 'Crew bots on the captain’s ship, with the captain at the helm handing a brief to one of them.',
     body: `
       ${waves(108)}
       ${claude(10, 8, 18)}
-      ${bot(50, 96, 1.1)}${hat(50, 96, 1.1)}
-      <path d="M100 84h172" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
-      <path d="M112 84v22M186 84v22M260 84v22" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
-      ${[118, 192]
-        .map(
-          (x) => `<path d="M${x + 30} 36V78" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
-      <path d="M${x + 30} 44h-14M${x + 30} 52h-10" stroke="${ACCENT}" stroke-width="3" stroke-linecap="round"/>
-      ${hull(x, 78, 62, 16)}
-      ${check(x + 48, 28)}`,
-        )
-        .join('')}`,
+      ${ship(14, 252, { mast: 132 })}
+      ${bot(48, 84, 0.9)}${hat(48, 84, 0.9)}
+      ${helm(86, 60)}
+      ${bot(184, 84, 0.7)}${bot(214, 84, 0.7, { on: true })}${bot(244, 84, 0.7)}
+      ${curve('M68 32C120 20 176 18 208 36', 210, 38, 0.6)}
+      <g class="art-bob">${sheet(124, 16, 18, 20, 2)}</g>`,
+  },
+  autopilot: {
+    alt: 'A crew bot asks the captain a question and the captain answers it straight away, with the ship on auto.',
+    body: `
+      ${waves(108)}
+      ${claude(256, 10, 16)}
+      ${ship(14, 252, { mast: 156 })}
+      <rect x="120" y="87" width="40" height="14" rx="7" fill="${ACCENT}"/>
+      <text x="140" y="97.2" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="1" fill="#fff">AUTO</text>
+      ${bot(60, 84, 1)}${hat(60, 84, 1)}
+      ${helm(106, 60)}
+      ${bot(214, 84, 0.8, { on: true })}
+      ${bubble(184, 8, 62, 24, { on: true, dashed: true })}
+      ${bubble(30, 4, 60, 24, { on: true })}
+      ${curve('M180 18C150 4 124 4 99 13', 95, 14.5, 2.8)}
+      ${check(94, 32)}`,
+  },
+  'stand-down': {
+    alt: 'The crew walk down the gangplank onto the dock, each marked done, while the captain stays aboard at the helm.',
+    body: `
+      ${waves(108)}
+      ${claude(10, 8, 18)}
+      <path d="M196 96h80" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M206 96v16M266 96v16" stroke="${FG}" stroke-width="2" stroke-linecap="round"/>
+      ${ship(8, 180, { mast: 122, furled: true })}
+      ${bot(44, 84, 1)}${hat(44, 84, 1)}
+      ${helm(90, 60)}
+      <path d="M164 84L204 96" stroke="${FG}" stroke-width="3" stroke-linecap="round"/>
+      <g class="art-bob">${bot(184, 90, 0.5)}</g>
+      ${bot(230, 96, 0.55)}${check(230, 60)}
+      ${bot(260, 96, 0.55)}${check(260, 60)}`,
   },
 };
 
