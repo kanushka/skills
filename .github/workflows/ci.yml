@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install PyYAML
+        run: python3 -m pip install pyyaml==6.0.3
+
       - name: Unit tests
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v evals/test_skill_eval.py
 

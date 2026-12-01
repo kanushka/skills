@@ -1,7 +1,7 @@
 ---
 name: captain
 description: Mark this session as the main one. It holds the goal, the plan and the decisions, sends task work out to crew sessions, and keeps a logbook the owner can open.
-argument-hint: [goal] [autopilot-on]
+argument-hint: "[goal] [autopilot-on]"
 disable-model-invocation: true
 ---
 

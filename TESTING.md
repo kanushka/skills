@@ -16,6 +16,8 @@ no model or effort constraints stay clean.
 
 ## Unit tests
 
+Needs PyYAML (`python3 -m pip install pyyaml`) for the frontmatter check.
+
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v evals/test_skill_eval.py
 ```

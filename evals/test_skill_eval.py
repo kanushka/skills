@@ -600,6 +600,24 @@ class LgtmIshSuiteTests(unittest.TestCase):
             self.assertTrue((root / rel).is_file(), rel)
 
 
+class SkillFrontmatterTests(unittest.TestCase):
+    def test_every_skill_frontmatter_parses_as_yaml(self):
+        # The skills CLI drops a skill whose frontmatter fails a real YAML parse,
+        # e.g. an unquoted value starting with "[".
+        import yaml
+
+        root = Path(__file__).parent.parent
+        paths = sorted((root / "skills").glob("*/SKILL.md"))
+        self.assertTrue(paths)
+        for path in paths:
+            with self.subTest(skill=path.parent.name):
+                text = path.read_text()
+                self.assertTrue(text.startswith("---\n"))
+                data = yaml.safe_load(text.split("---\n", 2)[1])
+                self.assertIsInstance(data, dict)
+                self.assertEqual(path.parent.name, data.get("name"))
+
+
 class ClaudeEnvTests(unittest.TestCase):
     def test_no_token_command_keeps_the_inherited_environment(self):
         with patch.dict("os.environ", {}, clear=True):
