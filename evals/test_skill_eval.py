@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -616,6 +617,68 @@ class SkillFrontmatterTests(unittest.TestCase):
                 data = yaml.safe_load(text.split("---\n", 2)[1])
                 self.assertIsInstance(data, dict)
                 self.assertEqual(path.parent.name, data.get("name"))
+
+
+class PickSkillSharedBlockTests(unittest.TestCase):
+    # Each pick-* skill installs on its own, so the shared text is copied, not linked.
+    SKILLS = ("pick-claude-crew", "pick-codex-crew", "pick-crew")
+    SHARED_STEPS = (
+        "Decide whether to delegate",
+        "Choose model",
+        "Choose effort independently",
+        "Schedule",
+    )
+
+    def setUp(self):
+        root = Path(__file__).parent.parent / "skills"
+        self.texts = {name: (root / name / "SKILL.md").read_text() for name in self.SKILLS}
+
+    def assert_same(self, label, extract):
+        values = {name: extract(text) for name, text in self.texts.items()}
+        for name, value in values.items():
+            self.assertTrue(value, f"{label}: missing in {name}")
+        self.assertEqual(1, len(set(values.values())), f"{label} drifted: {values}")
+
+    def test_intro_line(self):
+        self.assert_same(
+            "intro",
+            lambda text: next(line for line in text.splitlines() if line.startswith("Choose the cheapest")),
+        )
+
+    def test_shared_steps(self):
+        for title in self.SHARED_STEPS:
+            pattern = re.compile(rf"^\d+\. (\*\*{re.escape(title)}\.\*\*.*)$", re.MULTILINE)
+            with self.subTest(step=title):
+                self.assert_same(title, lambda text: (pattern.search(text) or [None, ""])[1])
+
+    def test_effort_table_rows(self):
+        for effort in ("low", "medium", "high"):
+            with self.subTest(effort=effort):
+                self.assert_same(
+                    f"effort row {effort}",
+                    lambda text: next((l for l in text.splitlines() if l.startswith(f"| {effort} |")), ""),
+                )
+
+    def test_routing_rule(self):
+        self.assert_same(
+            "routing rule",
+            lambda text: (re.search(r"^Route security .*?work\.", text, re.MULTILINE) or [""])[0],
+        )
+
+    def test_escalation_section(self):
+        self.assert_same(
+            "escalation",
+            lambda text: (re.search(r"^## Escalation\n.*?(?=^## )", text, re.MULTILINE | re.DOTALL) or [""])[0],
+        )
+
+    def test_dispatch_contract_opening(self):
+        self.assert_same(
+            "dispatch contract opening",
+            lambda text: (
+                re.search(r"^Give each subagent .*?completion criterion\.", text, re.MULTILINE) or [""]
+            )[0]
+            + ("Parallel agents get disjoint files or read-only scopes." in text) * "|parallel",
+        )
 
 
 class ClaudeEnvTests(unittest.TestCase):
