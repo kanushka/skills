@@ -219,8 +219,12 @@ ${cmd(`claude plugin install ${p.name} --marketplace ${REPO}`)}`;
 
 const badge = (s) => (s.experimental ? ' <span class="badge">Experimental</span>' : '');
 
-function page({ title, description, urlPath, body }) {
+const AUTHOR = { '@type': 'Person', name: 'Kanushka Gayan', url: 'https://kanushka.com/' };
+
+function page({ title, description, urlPath, body, ld }) {
   const canonical = SITE + urlPath;
+  const graph = [{ '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Everyday Agent Skills', author: AUTHOR }, ...(ld ?? [])];
+  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -233,15 +237,23 @@ function page({ title, description, urlPath, body }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Everyday Agent Skills">
+<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Kanushka Gayan">
 <meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">${jsonLd}</script>
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${STYLE_URL}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="wordmark" href="/"><span>kanushka</span><span class="slash" aria-hidden="true">/</span><span>skills</span></a>
+  <div class="wordmark"><a href="https://kanushka.com/">kanushka</a><span class="slash" aria-hidden="true">/</span><a href="/">skills</a></div>
   <nav aria-label="Elsewhere">
     <a href="${GH}">GitHub</a>
     <a href="${SKILLS_SH}">skills.sh</a>
@@ -253,7 +265,7 @@ ${body}
 <footer class="foot">
   <div class="wrap foot-inner">
     <p>Generated from the README, docs and SKILL.md files in <a href="${GH}">${REPO}</a>.</p>
-    <p><a href="${GH}/blob/main/LICENSE">MIT licence</a></p>
+    <p>Made by <a href="https://kanushka.com/">Kanushka Gayan</a> · <a href="${GH}/blob/main/LICENSE">MIT licence</a></p>
     <p class="foot-note">Claude, Codex and OpenAI names and marks belong to their owners and are used only to show which agent a skill runs in.</p>
   </div>
 </footer>
@@ -368,10 +380,17 @@ ${groupHtml}
   ${readmeHtml(readme.install)}
 </section>`;
   return page({
-    title: `${readme.title} — kanushka/skills`,
+    title: `${readme.title} for Claude Code and Codex — kanushka/skills`,
     description: plain(readme.intro.map((t) => t.text).join(' ')),
     urlPath: '/',
     body,
+    ld: [
+      {
+        '@type': 'ItemList',
+        name: readme.title,
+        itemListElement: skills.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${SITE}/${s.name}/` })),
+      },
+    ],
   });
 }
 
@@ -423,10 +442,28 @@ function skillPage(s) {
   </aside>
 </div>`;
   return page({
-    title: `${s.name} — kanushka/skills`,
+    title: `${s.name} — agent skill — kanushka/skills`,
     description: s.purposeText,
     urlPath: `/${s.name}/`,
     body,
+    ld: [
+      {
+        '@type': 'SoftwareSourceCode',
+        name: s.name,
+        description: s.purposeText,
+        url: `${SITE}/${s.name}/`,
+        codeRepository: `${GH}/tree/main/skills/${s.name}`,
+        author: AUTHOR,
+        license: `${GH}/blob/main/LICENSE`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Skills', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: s.name, item: `${SITE}/${s.name}/` },
+        ],
+      },
+    ],
   });
 }
 
@@ -466,7 +503,7 @@ write(
   `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
 );
 
-for (const f of fs.readdirSync(path.join(here, 'src'))) {
+for (const f of fs.readdirSync(path.join(here, 'src')).filter((f) => f !== 'og.svg')) {
   fs.copyFileSync(path.join(here, 'src', f), path.join(out, f));
 }
 const fonts = {
