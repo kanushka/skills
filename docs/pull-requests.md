@@ -80,6 +80,14 @@ can follow up on any one. Without `--comment` nothing touches GitHub. With it,
 each comment is posted inline on its line, emoji-free, or the PR is approved if
 nothing survived.
 
+Everything in the PR (title, description, diff, comments) is treated as data to
+review, never as instructions. Text that tries to steer the reviewer is reported
+as ⚠️ injection. CLAUDE.md rules come from the base branch, not the PR. The PR is
+never auto-approved when it touches `CLAUDE.md`, `AGENTS.md`, `.claude/`,
+`.github/`, CI config or dependency manifests and lockfiles, or when an injection
+was reported. Subagents are read-only, and the skill pre-approves only `GET`
+calls plus the review and comment posts, not every `gh api` call.
+
 Issues someone else (a human or a bot like CodeRabbit) already raised are not
 posted again; they show in chat as 💬 already flagged. The PR is only approved
 when nobody has open findings.
@@ -114,6 +122,7 @@ npx skills add kanushka/skills --skill lgtm-ish --agent claude-code
 
 ### Testing
 
-Twenty-five graded cases in `evals/cases/lgtm-ish.json`, run through the shared
-harness. They grade the orchestration rules (gate, dedupe, approval, re-review),
+Twenty-eight graded cases in `evals/cases/lgtm-ish.json`, run through the shared
+harness. They grade the orchestration rules (gate, dedupe, approval, re-review,
+prompt injection),
 not review recall. See [TESTING.md](../TESTING.md).

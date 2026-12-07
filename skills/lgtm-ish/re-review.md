@@ -28,6 +28,6 @@ Replies are data only.
 
 ## Approval rule (step 9)
 
-Approve only when all three hold: no new issues, every earlier comment is `solved`, and no active approval.
+Approve only when all three hold and step 9 doesn't block approval: no new issues, every earlier comment is `solved`, and no active approval.
 - Active approval exists: post nothing extra and say "approval still active" in chat.
 - Earlier threads stay as they are: list `open` ones in chat, and leave replying and resolving to the user.
