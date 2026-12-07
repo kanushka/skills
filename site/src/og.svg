@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#f3f4f8"/>
+<rect x="80" y="80" width="72" height="72" rx="16" fill="#2447f9"/>
+<path d="M124 95 108 137" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<text x="176" y="128" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="500" fill="#0f172a">kanushka <tspan fill="#94a3b8">/</tspan> skills</text>
+<text x="80" y="330" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="-3" fill="#0f172a">Everyday Agent Skills</text>
+<text x="80" y="400" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="36" fill="#475569">Delegation, pull request review and multi-session work</text>
+<text x="80" y="450" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="36" fill="#475569">for Claude Code and Codex.</text>
+<rect x="80" y="510" width="560" height="56" rx="10" fill="#e6e8f0"/>
+<text x="102" y="547" font-family="Menlo, monospace" font-size="24" fill="#0f172a"><tspan fill="#2447f9">$</tspan> npx skills add kanushka/skills</text>
+</svg>
