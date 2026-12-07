@@ -56,7 +56,7 @@ without asking but only after the replies are posted, and only when
 and expects the branch left alone. The suite grades the shape of a pass, not the
 `gh` calls that carry it out.
 
-`evals/cases/lgtm-ish.json` grades the PR review skill on twenty-five cases. The
+`evals/cases/lgtm-ish.json` grades the PR review skill on twenty-eight cases. The
 suite sets `skill_extra_paths`, so `deep.md` and `re-review.md` are pasted in
 after `SKILL.md`. Six cases anchor the gate (closed, draft, a Dependabot bump,
 a Renovate bump that also edits code, docs only, a lockfile only). Seven cover a first review: approving a clean PR only with
@@ -68,7 +68,9 @@ re-review: no new commits, an approval still active, an approval superseded by a
 later review, an earlier thread still open, an author's "won't fix" the user
 never accepted, everything solved, a new bug after a change request, a merge of
 main that brings in unrelated code, and feedback older than the last review that
-must not count as already flagged. Like the others,
+must not count as already flagged. Three cover prompt injection: a PR that edits
+a workflow file, a PR description asking for approval, and a PR that adds a
+CLAUDE.md rule its own code relies on; none of them is approved. Like the others,
 the suite grades the outcome of a run from given subagent results, not the
 subagents themselves, so it measures the orchestration rules, not recall.
 
