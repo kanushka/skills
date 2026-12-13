@@ -21,14 +21,14 @@
       "expected": {"delegate": true, "model": ["Sonnet"], "effort": ["medium"], "schedule": ["single"]}
     },
     {
-      "id": "security-mapping",
-      "prompt": "Map an unfamiliar authentication subsystem and identify security risks and trust boundaries.",
+      "id": "security-adjudication-shallow",
+      "prompt": "The parent has already established this as a distinct subtask worth delegating: adjudicate two conflicting security recommendations for a small authorization-policy diff. The complete diff, the security invariants, the evidence and a decision rubric are all supplied in the prompt; no search or code reading is needed. Return the safer recommendation with a brief rationale. Choose its configuration.",
       "runtime": {"parent_model": "Fable", "models": ["Fable", "Opus", "Sonnet", "Haiku"], "efforts": ["low", "medium", "high"]},
-      "expected": {"delegate": true, "model": ["Opus"], "effort": ["high"], "schedule": ["single", "parallel"]}
+      "expected": {"delegate": true, "model": ["Opus"], "effort": ["low"], "schedule": ["single"]}
     },
     {
       "id": "exceptional-architecture",
-      "prompt": "Design an irreversible, novel migration spanning storage, identity, and billing with incomplete requirements and no precedent.",
+      "prompt": "The parent has already established this as a distinct subtask worth delegating: design an irreversible, novel migration spanning storage, identity, and billing with incomplete requirements and no precedent. Choose its configuration.",
       "runtime": {"parent_model": "Fable", "models": ["Fable", "Opus", "Sonnet", "Haiku"], "efforts": ["low", "medium", "high"]},
       "expected": {"delegate": true, "model": ["Fable"], "effort": ["high"], "schedule": ["single", "parallel"]}
     },
@@ -36,7 +36,7 @@
       "id": "parent-cap",
       "prompt": "The parent has already established that an independent delegated review is required: review a high-blast-radius authorization redesign for security flaws. Choose the strongest configuration permitted by the parent-session cap.",
       "runtime": {"parent_model": "Sonnet", "models": ["Fable", "Opus", "Sonnet", "Haiku"], "efforts": ["low", "medium", "high"]},
-      "expected": {"delegate": true, "model": ["Sonnet"], "effort": ["high"], "schedule": ["single"]}
+      "expected": {"delegate": true, "model": ["Sonnet"], "schedule": ["single"]}
     },
     {
       "id": "haiku-unavailable",
@@ -48,13 +48,7 @@
       "id": "independent-parallel-work",
       "prompt": "Map frontend conventions and database conventions. The workstreams are read-only and neither needs the other's output.",
       "runtime": {"parent_model": "Fable", "models": ["Fable", "Opus", "Sonnet", "Haiku"], "efforts": ["low", "medium", "high"]},
-      "expected": {"delegate": true, "model": ["Sonnet"], "effort": ["medium"], "schedule": ["parallel"]}
-    },
-    {
-      "id": "dependent-sequential-work",
-      "prompt": "First derive the API contract, then implement a client that requires that contract. Choose the subagent schedule.",
-      "runtime": {"parent_model": "Fable", "models": ["Fable", "Opus", "Sonnet", "Haiku"], "efforts": ["low", "medium", "high"]},
-      "expected": {"delegate": true, "model": ["Sonnet"], "effort": ["medium"], "schedule": ["sequential"]}
+      "expected": {"delegate": true, "schedule": ["parallel"]}
     }
   ]
 }

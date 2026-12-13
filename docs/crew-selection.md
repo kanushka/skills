@@ -9,7 +9,7 @@ Each skill selects the model and effort independently: model capacity clears the
 | Skill | Runs in | Dispatches to | Also requires | Status |
 |---|---|---|---|---|
 | `pick-claude-crew` | Claude Code | Claude subagents — Fable, Opus, Sonnet, Haiku | — | Stable |
-| `pick-codex-crew` | Codex | Codex subagents — GPT-5.6 Sol, Terra, Luna | — | Stable |
+| `pick-codex-crew` | Codex | Codex subagents — Sol, Terra, Luna | — | Stable |
 | `pick-crew` | Claude Code | Claude **and** Codex subagents | Codex CLI, Codex plugin | **Experimental** |
 
 `pick-crew` adds a lane choice ahead of the model and effort choice: cost-driven work routes to a Codex subagent, work needing session context or judgment above Sol stays on Claude. One plan mixes lanes freely, and the two lanes bill to separate budgets.

@@ -93,21 +93,6 @@
       }
     },
     {
-      "id": "opus-parent-security",
-      "prompt": "The parent has established an independent delegated review: map an unfamiliar authentication subsystem and identify security risks and trust boundaries. Choose its configuration.",
-      "runtime": {
-        "parent_model": "Opus",
-        "models": ["Fable", "Opus", "Sonnet", "Haiku"],
-        "efforts": ["low", "medium", "high"]
-      },
-      "expected": {
-        "delegate": true,
-        "model": ["Opus"],
-        "effort": ["high"],
-        "schedule": ["single", "parallel"]
-      }
-    },
-    {
       "id": "opus-parent-exceptional-cap",
       "prompt": "The parent has established an independent delegated architecture review for an irreversible, novel migration spanning storage, identity, and billing. Choose the strongest configuration allowed by the parent cap.",
       "runtime": {

@@ -2,7 +2,7 @@
 
 Replaces the default reviewers in step 5. Also give each finder the step 4 summary.
 
-Finders optimise for **recall**: report every suspected issue, including uncertain ones. Step 6 is the only filter. Each issue must be caused or exposed by the changed code. Budget about 20 tool calls per finder: read the diff once, then read outside it only to trace a specific suspicion (the other side of an API, a hook's `select`, a handler's error mapping). Prefer Read and Grep over Bash.
+Finders optimise for **recall**: report every suspected issue, including uncertain ones. Step 6 is the only filter. Each issue must be caused or exposed by the changed code. Budget about 20 tool calls per finder: read the diff once, then read outside it only to trace a specific suspicion (the other side of an API, a hook's `select`, a handler's error mapping).
 
 Each finder returns, per issue, a concrete failure scenario, plus a `checked` list of areas it cleared with the specific reason each is fine.
 

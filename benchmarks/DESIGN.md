@@ -1,5 +1,7 @@
 # Pick Crew End-to-End Benchmark Design
 
+> Status: plan only. The harness and files it describes are not built yet.
+
 ## Objective
 
 Measure whether `pick-claude-crew` and `pick-codex-crew` lower total cost per successful real task while preserving quality. The benchmark must execute actual repository work, observe whether the parent delegates, associate every child trace with its parent, and include parent coordination and rework in the total.
