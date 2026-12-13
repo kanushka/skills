@@ -6,30 +6,22 @@ disable-model-invocation: true
 
 Stand down the crew.
 
-Only a captain session stands its crew down. If `/captain` never ran in this session, a crew session included, say so in one line, name the captain session if you know it, and change nothing.
+Only a captain session stands its crew down: `/captain` ran in this conversation, or its title (`get_session`, `session_id: "self"`) starts with `⚓`. A crew session is not one. Otherwise say so in one line, name the captain session if you know it, and change nothing.
 
-The owner typed this, so clear done crew sessions without asking first; the app may still show its own approval card for each one. This session is the captain: it stays open, whatever its state.
+Typing this is the owner's consent to archive every done crew session, so do not ask per session; the app may still show its own card. The captain itself stays open.
 
-## The crew
+## Done
 
-Every session in `mcp__ccd_session_mgmt__list_sessions` (`linked: true`) whose `startedBy` is this session.
+The crew is every session in `list_sessions` (`linked: true`, `limit: 200`) whose `startedBy` is this session's id. One is done when all four hold; check each yourself (`get_session`, `gh pr view`, `git`):
 
-A crew session is **done** when all four hold. Check each one yourself (`mcp__ccd_session_mgmt__get_session`, `gh pr view`, `git`):
+1. **Landed:** its PR is merged; with no PR, its commits are on the branch the work was meant for (its worktree's base, or the branch it committed to); with no commits (an investigation), its findings are in the logbook. Pushed but never merged has not landed.
+2. **Clean:** nothing uncommitted in its worktree, or, without one, in the files its report and diff show it edited.
+3. **Idle:** `state` is `idle` or `unread`.
+4. **Answered:** `state` is not `needs_input` or `failed`, and its last message is a report, not a question or a pending approval.
 
-1. **Landed:** its PR is merged; with no PR, its commits are on the target branch or pushed.
-2. **Clean:** nothing uncommitted in its worktree, or, with no worktree, in the files it changed.
-3. **Idle:** not running.
-4. **Answered:** its last turn ended on a report, not on a question or an approval waiting on the owner.
-
-## Clear or leave
-
-- **Done:** archive it with `mcp__ccd_session_mgmt__archive_session`, with the landing as the reason (`PR #12 merged`). Archiving removes its worktree too. If the app refuses, or keeps the worktree, count the session as left with the app's reason, and leave any kept worktree for the owner.
-- **Not done:** leave it as it is, with the first check it fails as the reason.
-
-Done when every crew session is either cleared or left with a reason.
+Done: `archive_session` with the landing as the reason (`PR #12 merged`); that removes its worktree. If the app refuses or keeps the worktree, count it as left with the app's reason. Not done: leave it, with the first failed check as the reason. Finished when every crew session is cleared or left.
 
 ## Wind up
 
-1. Reply with two lists: cleared (each with its PR or commits) and left (each with its reason).
-2. Add the same to the logbook: what shipped, what is still open.
-3. If no crew session is left: switch autopilot off if it is on (no crew is left to tell), then rename this session `✅ <goal>` with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`). If the tool is missing or the rename is declined, skip silently. While any are left, keep the mode and the title; run `/stand-down` again once they are done.
+1. Reply with two lists, also added to the logbook: cleared (each with its PR or commits) and left (each with its reason).
+2. None left: set autopilot off without its rename or messages, then rename this session `✅ <goal>` with `set_session_title` (`session_id: "self"`), skipping if that fails. Any left: keep mode and title; `/stand-down` again later.

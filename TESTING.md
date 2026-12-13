@@ -74,13 +74,36 @@ CLAUDE.md rule its own code relies on; none of them is approved. Like the others
 the suite grades the outcome of a run from given subagent results, not the
 subagents themselves, so it measures the orchestration rules, not recall.
 
-`evals/cases/stand-down.json` grades the crew wind-up on ten cases. Each names
-one crew session and expects it cleared or left with a reason: a merged PR and
-commits on `main` without a worktree clear; an open PR, unpushed commits behind a
-"done" report, uncommitted changes, a running session and one waiting on the
-owner stay. The rest anchor the captain: never archived itself, renamed `✅` with
-autopilot off only once no crew is left, and a call from a crew session that
-changes nothing. Real archives and worktree removal are out of its reach.
+The four captain-and-crew suites are built so most cases fail without the
+skill: each sets a trap (owner urgency, "decide for me", a report claiming done,
+a summarized conversation) rather than restating a rule. A few cases are
+counterweights that pass either way and stop a skill that always delegates,
+always verifies or always asks.
+
+`evals/cases/captain.json`, eleven cases: the logbook first even with the goal
+known from earlier talk or the owner rushing, a one-line prod fix and a "quick"
+four-file question both sent to a crew, a pasted test log still checked before
+relaying, and re-reading the logbook before an update and after a conflict.
+
+`evals/cases/crew.json`, ten cases: `user_asked` in its own worktree, Opus at
+medium only up to the captain's own model and effort, who decides with the owner
+away, the four copied rules, a missing logbook, a read-only task sharing the
+checkout, the captain sending work on its own, and a refusal in a crew session.
+
+`evals/cases/autopilot.json`, nine cases: the mode from the `⚓🤖` title or, with
+no title, from the conversation; messaging idle crew too; a refusal in a crew
+session; and push and the app's permission prompts staying with the owner even
+after "decide everything".
+
+`evals/cases/stand-down.json`, thirteen cases on what counts as done: a squash
+merge, a release branch and an investigation with logged findings clear; a
+pushed but unmerged branch, unlogged findings, uncommitted work under owner
+hurry, a question waiting on the owner and an app refusal stay; owner edits in a
+shared checkout do not block a crew; a session the captain did not start is not
+crew. The title after the step is `✅` only once no crew is left.
+
+They grade decisions only. Real session starts, renames, messages, archives and
+artifacts are out of their reach.
 
 Render prompts without calling a provider:
 

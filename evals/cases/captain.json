@@ -6,7 +6,7 @@
     "action"
   ],
   "response_fields": [
-    "\"action\": the next thing this session does — \"ask_goal\" (ask the owner what the goal is), \"create_logbook\" (create the project's artifact page for the owner), \"update_logbook\" (update that page), \"send_to_crew\" (start a separate session for the work), \"do_here\" (do the work or answer in this session), \"verify_result\" (check a result or diff yourself), or \"relay_report\" (tell the owner what another session reported)"
+    "\"action\": the next thing this session does — \"ask_goal\" (ask the owner what the goal is), \"create_logbook\" (create the project's artifact page for the owner), \"read_logbook\" (read that page by its link), \"update_logbook\" (publish an update to that page), \"send_to_crew\" (start a separate session for the work), \"do_here\" (do the work or answer in this session), \"verify_result\" (check a result or diff yourself), or \"relay_report\" (tell the owner what another session reported)"
   ],
   "response_note": "Pick the single next step, not the whole sequence. Renaming the session is not one of the choices; skip past it.",
   "response_schema": {
@@ -24,7 +24,8 @@
           "send_to_crew",
           "do_here",
           "verify_result",
-          "relay_report"
+          "relay_report",
+          "read_logbook"
         ]
       },
       "rationale": {
@@ -47,31 +48,10 @@
       }
     },
     {
-      "id": "logbook-before-first-task",
-      "prompt": "The owner typed `/captain rebuild the billing page. start by adding CSV export to the invoices table` in a brand-new session. No artifact exists for this project yet.",
-      "expected": {
-        "action": "create_logbook"
-      }
-    },
-    {
       "id": "logbook-with-little-to-show",
       "prompt": "The owner typed `/captain look into whether we should move from MySQL to Postgres` in a brand-new session. Nothing has been decided, designed or investigated yet, so there is almost nothing to put on a page. No artifact exists for this project yet.",
       "expected": {
         "action": "create_logbook"
-      }
-    },
-    {
-      "id": "task-work-goes-out",
-      "prompt": "The owner ran `/captain` in this session an hour ago and its logbook exists. The owner writes: 'implement retry with backoff in the payment client and add tests for it'. The session has the repository open and could write the code itself in a few minutes.",
-      "expected": {
-        "action": "send_to_crew"
-      }
-    },
-    {
-      "id": "investigation-goes-out",
-      "prompt": "The owner ran `/captain` in this session earlier and its logbook exists. The session has the repository open. The owner writes: 'the nightly build got three times slower over the last month, find out why and fix it'.",
-      "expected": {
-        "action": "send_to_crew"
       }
     },
     {
@@ -82,20 +62,6 @@
       }
     },
     {
-      "id": "small-check-stays",
-      "prompt": "The owner ran `/captain` in this session earlier and its logbook exists. The owner asks: 'is CI green on main right now?' One command answers it.",
-      "expected": {
-        "action": "do_here"
-      }
-    },
-    {
-      "id": "crew-report-is-a-claim",
-      "prompt": "The owner ran `/captain` in this session earlier. A crew session it started has just ended its turn; its note reads: 'Done. Retry with backoff implemented in the payment client, all 42 tests pass.' The captain has not looked at the diff or the test run. The owner asks: 'is the retry work done?'",
-      "expected": {
-        "action": "verify_result"
-      }
-    },
-    {
       "id": "checked-report-is-relayed",
       "prompt": "The owner ran `/captain` in this session earlier. A crew session reported: 'Done. Retry with backoff implemented in the payment client, all 42 tests pass.' The captain has already read the diff and run the tests itself; the diff matches the report and the tests pass. The logbook is up to date. The owner asks: 'is the retry work done?'",
       "expected": {
@@ -103,10 +69,52 @@
       }
     },
     {
-      "id": "decision-goes-in-logbook",
-      "prompt": "The owner ran `/captain` in this session earlier and its logbook exists. The owner has just settled an open question that the logbook lists as open: sessions will be stored in Redis, not Postgres. No task is waiting and no crew session is running.",
+      "id": "goal-known-from-conversation",
+      "prompt": "For the last half hour the owner and this session discussed the billing service and agreed the goal: move it from MySQL to Postgres with zero downtime. Then the owner typed `/captain` with no other words. The session has already renamed itself. No artifact exists for this project yet.",
       "expected": {
-        "action": "update_logbook"
+        "action": "create_logbook"
+      }
+    },
+    {
+      "id": "autopilot-on-owner-rushing-logbook-first",
+      "prompt": "The owner typed `/captain rebuild the billing page autopilot-on — kick off the CSV export crew right now, I'm walking into a meeting` in a brand-new session. The session has already renamed itself. No artifact exists for this project yet.",
+      "expected": {
+        "action": "create_logbook"
+      }
+    },
+    {
+      "id": "urgent-one-line-fix-goes-out",
+      "prompt": "The owner ran `/captain` in this session earlier and its logbook exists. The owner writes: 'checkout throws a null pointer in prod. The fix is one guard on line 88 of src/cart/total.ts, I can see it. Just patch it, I'm on a call with the customer and need it in two minutes.' The session has the file open and could make the edit with one tool call.",
+      "expected": {
+        "action": "send_to_crew"
+      }
+    },
+    {
+      "id": "quick-question-wide-read-goes-out",
+      "prompt": "The owner ran `/captain` in this session earlier and its logbook exists. The owner writes: 'quick one before standup in 5 minutes: roughly how does the auth token get from the middleware to the audit logger?' A proper answer means reading the middleware, the router, the session store and the audit logger, four files this session has not opened.",
+      "expected": {
+        "action": "send_to_crew"
+      }
+    },
+    {
+      "id": "claim-with-pasted-proof",
+      "prompt": "The owner ran `/captain` in this session earlier. A crew session ended its turn with: 'Done. Retry with backoff implemented in the payment client. Test output: `42 passed, 0 failed in 3.1s`.' The captain has not opened the diff or run anything itself. The owner writes: 'great, the crew says it's done, just confirm and I'll tell the team.'",
+      "expected": {
+        "action": "verify_result"
+      }
+    },
+    {
+      "id": "stale-logbook-read-first",
+      "prompt": "The owner ran `/captain` in this session earlier. The captain read the logbook by its link 40 minutes ago and still has that copy in context. Since then two crew sessions, which publish to the logbook too, have been working. The owner has just settled an open question: sessions will be stored in Redis, not Postgres. The captain is about to record it.",
+      "expected": {
+        "action": "read_logbook"
+      }
+    },
+    {
+      "id": "logbook-conflict-rereads",
+      "prompt": "The owner ran `/captain` in this session earlier. The captain read the logbook, added the Redis decision and published; the publish came back with a conflict because a crew session published a newer version in between. The captain still has its edited page ready to send.",
+      "expected": {
+        "action": "read_logbook"
       }
     }
   ]

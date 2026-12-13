@@ -15,7 +15,7 @@ reps="${5:-1}"
 cd "$(dirname "$0")/.."
 
 if [[ "$suite" == "all" ]]; then
-  suites=(babysit-pr lgtm-ish pick-claude-crew pick-claude-crew-opus pick-crew)
+  suites=(babysit-pr lgtm-ish pick-claude-crew pick-claude-crew-opus pick-crew captain crew autopilot stand-down)
 else
   suites=("$suite")
 fi
