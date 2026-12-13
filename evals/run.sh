@@ -24,14 +24,15 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest evals/test_skill_eval.py
 
 status=0
 for s in "${suites[@]}"; do
-  echo "::group::$s ($mode, $model/$effort, x$reps)"
+  m="$model"; [[ "$s" == pick-claude-crew-opus ]] && m=opus
+  echo "::group::$s ($mode, $m/$effort, x$reps)"
   out="evals/results/$s-$mode"
   rm -f "$out/summary.json"
   python3 evals/skill_eval.py run \
     --provider claude \
     --cases "evals/cases/$s.json" \
     --mode "$mode" \
-    --model "$model" \
+    --model "$m" \
     --effort "$effort" \
     --repetitions "$reps" \
     --output-dir "$out" > /dev/null || status=1

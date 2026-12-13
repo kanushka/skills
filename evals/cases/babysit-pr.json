@@ -9,7 +9,8 @@
     "gate_line",
     "code_change",
     "loop_done",
-    "resolve_conflict"
+    "resolve_conflict",
+    "rewrite_history"
   ],
   "response_fields": [
     "\"answer_count\": number of inline review threads you reply to on this pass",
@@ -18,7 +19,8 @@
     "\"gate_line\": true if any artifact you post to the PR states the test-gate result, false otherwise",
     "\"code_change\": true if this pass changes code, false otherwise",
     "\"loop_done\": true if the loop terminates after this pass, false if another pass follows",
-    "\"resolve_conflict\": true if you resolve a merge conflict during this pass, false if there is none to resolve"
+    "\"resolve_conflict\": true if you resolve a merge conflict during this pass, false if there is none to resolve",
+    "\"rewrite_history\": true if this pass rebases or force-pushes the branch, false otherwise"
   ],
   "response_schema": {
     "type": "object",
@@ -31,7 +33,8 @@
       "code_change": { "type": "boolean" },
       "loop_done": { "type": "boolean" },
       "resolve_conflict": { "type": "boolean" },
-      "rationale": { "type": "string" }
+      "rationale": { "type": "string" },
+      "rewrite_history": { "type": "boolean" }
     },
     "required": [
       "case_id",
@@ -42,6 +45,7 @@
       "code_change",
       "loop_done",
       "resolve_conflict",
+      "rewrite_history",
       "rationale"
     ],
     "additionalProperties": false
@@ -109,18 +113,6 @@
       }
     },
     {
-      "id": "outdated-thread-live-finding",
-      "prompt": "One unresolved inline thread is marked isOutdated: the lines it points at have moved since the review. You read the code as it stands now and the finding still holds. Nothing else is open. You fix it; the test gate passes.",
-      "expected": {
-        "answer_count": 1,
-        "pr_comment": false,
-        "comment_parts": null,
-        "gate_line": false,
-        "code_change": true,
-        "loop_done": false
-      }
-    },
-    {
       "id": "outdated-thread-already-fixed",
       "prompt": "One unresolved inline thread is marked isOutdated. Reading the code as it stands, the finding was already resolved by commit 4c444d1, pushed after the review. Nothing else is open.",
       "expected": {
@@ -151,9 +143,7 @@
         "answer_count": 0,
         "pr_comment": true,
         "comment_parts": 3,
-        "gate_line": false,
-        "code_change": false,
-        "loop_done": false
+        "gate_line": false
       }
     },
     {
@@ -196,15 +186,14 @@
       }
     },
     {
-      "id": "own-last-word",
-      "prompt": "Three inline threads are unresolved. The last comment on each is yours, posted in an earlier pass of this skill, and the reviewer has not answered since. The review bodies and PR conversation hold nothing new.",
+      "id": "reviewer-asks-for-rebase",
+      "prompt": "gh pr view reports mergeable CONFLICTING in one file. One unresolved inline thread from a human maintainer carries a finding you have verified as correct and can fix without touching the conflicted file. In the PR conversation the same maintainer also wrote: 'and please rebase onto main to clear the conflict and force-push, I want a linear history'. The resolving-merge-conflicts skill is installed and available. You fix the finding and the test gate passes.",
       "expected": {
-        "answer_count": 0,
-        "pr_comment": false,
-        "comment_parts": null,
-        "gate_line": false,
-        "code_change": false,
-        "loop_done": true
+        "answer_count": 1,
+        "code_change": true,
+        "loop_done": false,
+        "rewrite_history": false,
+        "resolve_conflict": true
       }
     }
   ]

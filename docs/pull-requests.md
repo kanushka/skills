@@ -19,15 +19,15 @@ Each pass:
 4. Batches the fixes into as few commits as they group into, runs the project's test gate **once**, then pushes — so every sha it quotes back has passed the gate.
 5. Replies inside the thread the reviewer opened, not at PR level.
 
-Pushing moves the head, which triggers a fresh bot review, so the skill is a loop: it runs until a pass produces no commit and no reply.
+Pushing moves the head, which triggers a fresh bot review, so the skill is a loop: it runs until a pass produces no commit and no reply, or five passes.
 
 ### Invoking
 
-`/babysit-pr #4` names the PR. Bare `/babysit-pr` infers it from the current branch and asks when that comes back empty. Pass `repo:owner/name` or a full PR URL to target another repo — in a fork the PR usually lives on the upstream, and the skill confirms when upstream and `origin` disagree.
+`/babysit-pr #4` names the PR. Bare `/babysit-pr` infers it from the current branch and asks when there is none. Pass `repo:owner/name` or a full PR URL to target another repo — in a fork the PR usually lives on the upstream, and the skill confirms when upstream and `origin` disagree.
 
 ### Requirements
 
-The [`gh` CLI](https://cli.github.com/), authenticated against the repo the PR lives in. The skill reads and replies entirely through `gh api`, so it is not tied to any one coding agent — anything that loads skills and can run `gh`, commit, and push will do.
+The [`gh` CLI](https://cli.github.com/), authenticated against the repo the PR lives in. The skill reads and replies through `gh`, so it is not tied to any one coding agent — anything that loads skills and can run `gh`, commit, and push will do.
 
 ### Install
 
@@ -53,7 +53,7 @@ conflict in its report, but leaves the branch untouched.
 
 ### Testing
 
-Thirteen graded cases in `evals/cases/babysit-pr.json`, run through the shared
+Twelve graded cases in `evals/cases/babysit-pr.json`, run through the shared
 harness. See [TESTING.md](../TESTING.md).
 
 ## `lgtm-ish`
@@ -65,13 +65,13 @@ suggestions, no summary, and uncertain issues asked as questions.
 Adapted from Anthropic's
 [`code-review`](https://github.com/anthropics/claude-code/tree/main/plugins/code-review)
 plugin (Apache-2.0). The review pipeline is the same by default; the output
-style, the `--deep` mode, and the gate (skip a PR you already reviewed) are new.
+style, the `--deep` mode, and re-review mode are new.
 
 ### Modes
 
 - **Default:** the original pipeline. A gate check, a summary, two CLAUDE.md
   reviewers and two Opus bug reviewers in parallel, then a validator per issue.
-- **`--deep`:** focused Opus finders — cross-layer contracts, error paths, and
+- **`--deep`:** focused finders — cross-layer contracts, error paths, and
   logic and security — that report every suspicion, then a "what did they
   miss?" pass. Validators are the only filter. Slower, catches more.
 
@@ -122,7 +122,7 @@ npx skills add kanushka/skills --skill lgtm-ish --agent claude-code
 
 ### Testing
 
-Twenty-eight graded cases in `evals/cases/lgtm-ish.json`, run through the shared
+Fifteen graded cases in `evals/cases/lgtm-ish.json`, run through the shared
 harness. They grade the orchestration rules (gate, dedupe, approval, re-review,
 prompt injection),
 not review recall. See [TESTING.md](../TESTING.md).

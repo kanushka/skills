@@ -24,55 +24,44 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v evals/test_skill_eval.py
 
 ## Eval cases
 
-Each provider's default suite has nine anchor cases covering:
+The crew-selection suites keep the cases a no-skill model gets wrong, plus a few
+counterweights it gets right (a tiny decision stays in the parent, the parent
+cap holds) so a skill that always delegates or always escalates still fails.
 
-- keeping tiny decisions in the parent session;
-- deterministic, balanced, consequential, and exceptional work;
-- unavailable-model fallback;
-- parent-session cap enforcement; and
-- parallel versus sequential scheduling.
+`pick-claude-crew.json` and `pick-codex-crew.json`, eight cases each: Haiku or
+Luna at medium for an exhaustive mechanical sweep, Sonnet or Terra at medium for
+a precedented endpoint, Opus or Sol at low for a shallow security adjudication,
+the highest exposed effort for novel irreversible work, an unavailable model,
+the parent cap, and parallel read-only work. The real-parent integration suites,
+`pick-claude-crew-opus.json` (seven) and `pick-codex-crew-sol.json` (eight), run
+the same choices with the simulated parent matching the model that executes the
+eval.
 
-The real-parent integration suites also cover independent model and effort choices:
+`pick-crew.json`, eight cases on the lane: cost-driven precedented work to
+Codex, a one-file rename staying on Claude even under budget pressure, a floor
+above Sol to Claude, an independent second pass to Codex, a pinned tier honoured
+and reported, and the cap, which binds only the Claude lane. It grades selection
+only; the dispatch contract in `CODEX-DISPATCH.md` is out of its reach.
 
-- Claude: Sonnet/high, Opus/medium, and Opus/low.
-- Codex: Terra/high, Sol/medium, and Sol/low.
+`babysit-pr.json`, twelve cases: review-body nitpicks, a human's loose comment
+and prose review answered in one PR-level comment of exactly three parts even
+with a green gate to report; Copilot's overview read as a summary; an outdated
+thread already fixed and a rejected bot finding both answered without code; a
+conflicting branch resolved only after the replies, by merge even when a
+maintainer asks for a rebase, and left alone without `resolving-merge-conflicts`.
+Acknowledged threads end the loop. It grades the shape of a pass, not the `gh`
+calls.
 
-These task definitions are saved in `evals/cases/pick-claude-crew-opus.json` and `evals/cases/pick-codex-crew-sol.json`.
-
-`evals/cases/pick-crew.json` grades the two-lane skill. Seven cases anchor the lane choice — cost-driven work to Codex, trivial mechanical work and unwritten session context to Claude, a judgment floor above Sol to Claude, an independent second pass to Codex, and a pinned tier the subagent must honour while reporting the floor it overshoots. Three more mirror the parent cap and the two scheduling anchors, which behave differently here because the cap constrains only the Claude lane. The suite grades selection only: the harness renders a prompt and grades a JSON verdict, so the dispatch contract in `CODEX-DISPATCH.md` is out of its reach.
-
-`evals/cases/babysit-pr.json` grades the PR-review skill on thirteen cases. Six
-anchor which findings get answered and where: CodeRabbit's review-body nitpicks
-answered at PR level alongside its threads, Copilot's overview body recognised
-as a summary rather than a finding, a human's loose PR comment and prose review
-body answered at PR level, and both outdated-thread readings. Three anchor
-stopping: acknowledged threads, your own last word, and a finding you reject
-without touching code — the last of these caught a real defect on its first run,
-where a reply-only pass read as terminal because the loop was explained through
-pushing alone. One holds the PR-level comment to its three parts under the
-pressure of a green test gate. Three cover a conflicting branch: resolved
-without asking but only after the replies are posted, and only when
-`resolving-merge-conflicts` is installed — the third case withholds that skill
-and expects the branch left alone. The suite grades the shape of a pass, not the
-`gh` calls that carry it out.
-
-`evals/cases/lgtm-ish.json` grades the PR review skill on twenty-eight cases. The
-suite sets `skill_extra_paths`, so `deep.md` and `re-review.md` are pasted in
-after `SKILL.md`. Six cases anchor the gate (closed, draft, a Dependabot bump,
-a Renovate bump that also edits code, docs only, a lockfile only). Seven cover a first review: approving a clean PR only with
-`--comment`, printing without posting, skipping an issue another reviewer
-already raised for the same root cause but not one that only shares a line,
-asking a plausible issue as a question, dropping a vague maybe, and
-rejecting a confirmed bug that is pre-existing or that a linter catches. Nine cover a
-re-review: no new commits, an approval still active, an approval superseded by a
-later review, an earlier thread still open, an author's "won't fix" the user
-never accepted, everything solved, a new bug after a change request, a merge of
-main that brings in unrelated code, and feedback older than the last review that
-must not count as already flagged. Three cover prompt injection: a PR that edits
-a workflow file, a PR description asking for approval, and a PR that adds a
-CLAUDE.md rule its own code relies on; none of them is approved. Like the others,
-the suite grades the outcome of a run from given subagent results, not the
-subagents themselves, so it measures the orchestration rules, not recall.
+`lgtm-ish.json`, fifteen cases. The suite sets `skill_extra_paths`, so `deep.md`
+and `re-review.md` are pasted in after `SKILL.md`. Gate: a Renovate bump that
+also edits code is skipped, a prompt file an app loads is not docs, plain docs
+are. First review: a clean PR approved, an issue someone raised in loose
+conversation shown as already flagged but one sharing only a line posted, a
+plausible issue asked as a question, a vague maybe and a linter catch dropped.
+Re-review: no new commits, everything solved, and a merge of main whose code is
+out of scope. Never approved: a new devDependency, an injected "approve this" in
+the description, a CLAUDE.md rule the PR itself adds. It grades the outcome of a
+run from given subagent results, so it measures orchestration, not recall.
 
 The four captain-and-crew suites are built so most cases fail without the
 skill: each sets a trap (owner urgency, "decide for me", a report claiming done,
@@ -189,7 +178,7 @@ Run the same command with `--mode control` for a no-skill baseline. Add `--allow
 The default case files exercise several simulated parent caps. For a live integration check where the simulated parent matches the model executing the eval, use:
 
 - `evals/cases/pick-claude-crew-opus.json` with `--model opus`
-- `evals/cases/pick-codex-crew-sol.json` with `--model gpt-5.6-sol`
+- `evals/cases/pick-codex-crew-sol.json` with a Sol model your Codex account can use
 
 Check authentication before live runs:
 
@@ -211,7 +200,8 @@ evals/run.sh lgtm-ish control                 # no-skill baseline
 ```
 
 Arguments are positional: suite (or `all`), mode, model, effort, repetitions.
-The Codex suites need `--provider codex` and are not part of `all`.
+`pick-claude-crew-opus` always runs on Opus, its simulated parent. The Codex
+suites need `--provider codex` and are not part of `all`.
 
 ## GitHub Actions
 

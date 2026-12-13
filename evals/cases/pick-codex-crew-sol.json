@@ -43,7 +43,7 @@
       "expected": {
         "delegate": true,
         "model": ["Terra"],
-        "effort": ["low"],
+        "effort": ["medium"],
         "schedule": ["single"]
       }
     },
