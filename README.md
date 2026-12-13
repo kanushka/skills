@@ -2,59 +2,42 @@
 
 [![skills.sh](https://skills.sh/b/kanushka/skills)](https://skills.sh/kanushka/skills)
 
-Skills I use day to day with coding agents, shared for other developers to pick up and improve.
+Skills for **Claude Code** and **Codex** that I use every day: when to hand a task to a subagent and which model to give it, how to review a pull request, how to take one through review. Each one is backed by evals that show it changes what the model does.
 
-Each one encodes a decision I kept making by hand — how to delegate a task, how to take a pull request through review.
+## Skills
 
-## Categories
-
-| Category | For | Skills |
+| Skill | Agent | What it does |
 |---|---|---|
-| [Crew selection](docs/crew-selection.md) | Choosing whether to delegate, which subagent model and reasoning effort to use, and whether subagents can run in parallel. | `pick-claude-crew`, `pick-codex-crew`, `pick-crew` *(experimental)* |
-| [Pull requests](docs/pull-requests.md) | Reviewing a pull request and getting it from opened to merged. | `babysit-pr`, `lgtm-ish` |
-| [Captain and crew](docs/captain-and-crew.md) | Running one main session that holds the goal and decisions, and sending each task out to its own session. | `captain`, `crew`, `autopilot`, `stand-down` |
-
-Each category page covers what its skills do, which agent they run in, what they require, and how to install them.
+| [`pick-claude-crew`](docs/crew-selection.md) | Claude Code | Picks whether to delegate, and each subagent's model and effort |
+| [`pick-codex-crew`](docs/crew-selection.md) | Codex | The same, for Codex subagents |
+| [`pick-crew`](docs/crew-selection.md) *(experimental)* | Claude Code | The same, routing each subtask to a Claude or Codex subagent |
+| [`babysit-pr`](docs/pull-requests.md) | Any | Answers every open review comment on a PR until the last word is yours |
+| [`lgtm-ish`](docs/pull-requests.md) | Claude Code | Reviews a PR and posts only verified findings, as short human comments |
+| [`captain`, `crew`, `autopilot`, `stand-down`](docs/captain-and-crew.md) | Claude desktop app | Runs one main session that sends each task out to its own session |
 
 ## Install
 
-Install directly from GitHub with the [skills CLI](https://www.skills.sh/docs/cli). No repository clone is required.
+With the [skills CLI](https://www.skills.sh/docs/cli), no clone needed:
 
 ```bash
-npx skills add kanushka/skills --skill <skill-name>
+npx skills add kanushka/skills --skill <name> --agent claude-code   # or --agent codex
 ```
 
-Without `--agent`, the CLI detects the coding agents you have installed and prompts if it finds none. Add `--global` to make the skill available across projects — the default is the current project only. Add `--yes` to skip prompts.
+`--global` installs for every project; `--yes` skips prompts. Install `pick-claude-crew` or `pick-crew`, not both: their triggers overlap.
 
-The crew-selection skills only work in the agent they dispatch from, so name it explicitly: `--agent claude-code` for `pick-crew` and `pick-claude-crew`, `--agent codex` for `pick-codex-crew`. `babysit-pr` runs in any agent with skills support, so let the CLI detect. `lgtm-ish` runs on Claude Code only: `--agent claude-code`. `captain`, `crew`, `autopilot` and `stand-down` need the Claude desktop app's sessions: `--agent claude-code`, and install all four in one command: `npx skills add kanushka/skills --skill captain --skill crew --skill autopilot --skill stand-down --agent claude-code`.
-
-If you already cloned this repository, manual copying also works — `babysit-pr` goes wherever your agent keeps its skills:
+In Claude Code, each group also installs as a plugin:
 
 ```bash
-cp -R skills/pick-claude-crew ~/.claude/skills/
-cp -R skills/pick-codex-crew ~/.codex/skills/
-cp -R skills/pick-crew ~/.claude/skills/
-cp -R skills/babysit-pr ~/.claude/skills/     # or ~/.codex/skills/, etc.
-cp -R skills/lgtm-ish ~/.claude/skills/
-cp -R skills/captain skills/crew skills/autopilot skills/stand-down ~/.claude/skills/
+claude plugin install crew-selection --marketplace kanushka/skills           # pick-claude-crew
+claude plugin install crew-selection-two-lane --marketplace kanushka/skills  # pick-crew
+claude plugin install pull-requests --marketplace kanushka/skills
+claude plugin install captain-and-crew --marketplace kanushka/skills
 ```
-
-On Claude Code 2.1.275 or later, each category also installs as a plugin:
-
-```
-/plugin install crew-selection --marketplace kanushka/skills
-/plugin install pull-requests --marketplace kanushka/skills
-/plugin install captain-and-crew --marketplace kanushka/skills
-```
-
-`pick-crew` ships as its own plugin, so it never lands next to `pick-claude-crew`:
-
-```
-/plugin install crew-selection-two-lane --marketplace kanushka/skills
-```
-
-**On Claude Code, install `pick-claude-crew` or `pick-crew`, not both** (as plugins: `crew-selection` or `crew-selection-two-lane`) — their descriptions overlap, so both would load on every turn and either could claim the same decision. See [Crew selection](docs/crew-selection.md) for which to pick.
 
 ## Testing
 
-Every skill here is graded by one shared harness — unit tests, eval cases, and live CLI evals are documented in [TESTING.md](TESTING.md).
+One harness grades every skill with and without it loaded. See [TESTING.md](TESTING.md).
+
+## License
+
+[MIT](LICENSE). `lgtm-ish` is adapted from Anthropic's Apache-2.0 [`code-review`](https://github.com/anthropics/claude-code/tree/main/plugins/code-review) plugin.

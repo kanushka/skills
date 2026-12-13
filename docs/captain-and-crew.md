@@ -9,7 +9,7 @@ Run a project like a ship. One long-lived session is the captain: it holds the c
 | `autopilot` | Claude desktop app (Code tab) | Switches who decides in a captain session: you, or the captain on your behalf. |
 | `stand-down` | Claude desktop app (Code tab) | Winds up the crew: archives every crew session whose work is done, with its worktree, and logs what shipped. |
 
-The app already starts sessions, tells the main session when one ends a turn, and lets sessions message each other. These skills add only the rules on top. All four run only when you type them; the model never starts them on its own, so they do not compete with `pick-crew`, `pick-claude-crew` or `pick-codex-crew`. Those pick model and effort for subagents inside one session; here a crew is a separate session.
+The app already starts sessions, tells the main session when one ends a turn, and lets sessions message each other. These skills add only the rules on top. All four load only when you type them or the captain reads them.
 
 ## `captain`
 
@@ -76,4 +76,4 @@ npx skills add kanushka/skills --skill captain --skill crew --skill autopilot --
 
 ## Testing
 
-Eleven graded cases in `evals/cases/captain.json`, ten in `evals/cases/crew.json`, nine in `evals/cases/autopilot.json` and thirteen in `evals/cases/stand-down.json`, run through the shared harness. They grade decisions only: what stays and what goes out, what a brief carries, who decides, which crew sessions are cleared. Real session starts, renames, archives and artifacts are out of its reach. See [TESTING.md](../TESTING.md).
+One graded suite per skill in `evals/cases/`. They grade decisions only, not real session starts, renames or archives. See [TESTING.md](../TESTING.md).

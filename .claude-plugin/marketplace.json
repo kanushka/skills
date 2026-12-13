@@ -9,13 +9,10 @@
   "plugins": [
     {
       "name": "crew-selection",
-      "description": "Choose whether to delegate work, which subagent model and reasoning effort to use, and whether subagents can run in parallel.",
+      "description": "Choose whether to delegate work, which Claude subagent model and reasoning effort to use, and whether subagents can run in parallel.",
       "source": "./",
       "strict": false,
-      "skills": [
-        "./skills/pick-claude-crew",
-        "./skills/pick-codex-crew"
-      ]
+      "skills": ["./skills/pick-claude-crew"]
     },
     {
       "name": "crew-selection-two-lane",
