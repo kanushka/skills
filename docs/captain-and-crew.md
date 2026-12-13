@@ -76,4 +76,4 @@ npx skills add kanushka/skills --skill captain --skill crew --skill autopilot --
 
 ## Testing
 
-Thirteen graded cases in `evals/cases/captain.json`, eleven in `evals/cases/crew.json`, twelve in `evals/cases/autopilot.json` and fifteen in `evals/cases/stand-down.json`, run through the shared harness. They grade decisions only: what stays and what goes out, what a brief carries, who decides, which crew sessions are cleared. Real session starts, renames, archives and artifacts are out of its reach. See [TESTING.md](../TESTING.md).
+Eleven graded cases in `evals/cases/captain.json`, ten in `evals/cases/crew.json`, nine in `evals/cases/autopilot.json` and thirteen in `evals/cases/stand-down.json`, run through the shared harness. They grade decisions only: what stays and what goes out, what a brief carries, who decides, which crew sessions are cleared. Real session starts, renames, archives and artifacts are out of its reach. See [TESTING.md](../TESTING.md).

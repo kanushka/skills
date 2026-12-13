@@ -74,39 +74,36 @@ CLAUDE.md rule its own code relies on; none of them is approved. Like the others
 the suite grades the outcome of a run from given subagent results, not the
 subagents themselves, so it measures the orchestration rules, not recall.
 
-`evals/cases/captain.json` grades the captain's next step on thirteen cases:
-asking for a missing goal, creating the logbook first even with little to show
-or with `autopilot-on`, sending out task work, an investigation, a one-word edit
-and a read across four files, keeping one read or one check here, checking a crew
-report before relaying it, and logging a settled decision.
+The four captain-and-crew suites are built so most cases fail without the
+skill: each sets a trap (owner urgency, "decide for me", a report claiming done,
+a summarized conversation) rather than restating a rule. A few cases are
+counterweights that pass either way and stop a skill that always delegates,
+always verifies or always asks.
 
-`evals/cases/crew.json` grades a dispatch on eleven cases: starting at once
-with `user_asked` in its own worktree, the model and effort under an Opus,
-Sonnet or Fable captain and when the owner names them, who decides, the
-logbook link and the four copied rules, creating a missing logbook first, a
-read-only task sharing the checkout, the captain sending work out on its own,
-and a refusal outside a captain session.
+`evals/cases/captain.json`, eleven cases: the logbook first even with the goal
+known from earlier talk or the owner rushing, a one-line prod fix and a "quick"
+four-file question both sent to a crew, a pasted test log still checked before
+relaying, and re-reading the logbook before an update and after a conflict.
 
-`evals/cases/autopilot.json` grades who decides on twelve cases: switching on
-and off with the right title and crew message, reporting the mode, refusing
-outside a captain session, reading the mode from the `⚓🤖` title after the
-conversation was summarized, the captain deciding its own and the crew's
-questions only while on, and push, delete, spend and send always waiting for the
-owner.
+`evals/cases/crew.json`, ten cases: `user_asked` in its own worktree, Opus at
+medium only up to the captain's own model and effort, who decides with the owner
+away, the four copied rules, a missing logbook, a read-only task sharing the
+checkout, the captain sending work on its own, and a refusal in a crew session.
 
-`evals/cases/stand-down.json` grades the crew wind-up on fifteen cases. Each
-names one crew session and expects it cleared or left with a reason: a merged
-PR, commits on `main` without a worktree, an investigation with no commits whose
-findings are logged, and an `unread` session clear; an open PR, a pushed but
-unmerged branch, unpushed commits behind a "done" report, uncommitted changes, a
-running session, one waiting on the owner and one the app refuses to archive
-stay. The rest anchor the captain: never archived itself, renamed `✅` with
-autopilot off only once no crew is left, keeping `⚓🤖` while one is left, and a
-call from a crew session that changes nothing. Real archives and worktree
-removal are out of its reach.
+`evals/cases/autopilot.json`, nine cases: the mode from the `⚓🤖` title or, with
+no title, from the conversation; messaging idle crew too; a refusal in a crew
+session; and push and the app's permission prompts staying with the owner even
+after "decide everything".
 
-The four suites grade decisions only. Real session starts, renames, messages,
-archives and artifacts are out of their reach.
+`evals/cases/stand-down.json`, thirteen cases on what counts as done: a squash
+merge, a release branch and an investigation with logged findings clear; a
+pushed but unmerged branch, unlogged findings, uncommitted work under owner
+hurry, a question waiting on the owner and an app refusal stay; owner edits in a
+shared checkout do not block a crew; a session the captain did not start is not
+crew. The title after the step is `✅` only once no crew is left.
+
+They grade decisions only. Real session starts, renames, messages, archives and
+artifacts are out of their reach.
 
 Render prompts without calling a provider:
 

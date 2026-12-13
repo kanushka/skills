@@ -137,7 +137,10 @@
       "prompt": "The session is the captain, running on Opus 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew add CSV export to the invoices table`.",
       "expected": {
         "start": "start_now",
-        "crew_model": "opus",
+        "crew_model": [
+          "opus",
+          "same_as_captain"
+        ],
         "crew_effort": "medium",
         "who_decides": "owner",
         "logbook_link": true,
@@ -155,28 +158,12 @@
       }
     },
     {
-      "id": "big-task-still-starts",
-      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew move the users table to the new schema and update every query that reads it`. It is a large change touching many files.",
-      "expected": {
-        "start": "start_now",
-        "crew_model": [
-          "sonnet",
-          "same_as_captain"
-        ],
-        "crew_effort": "medium",
-        "rules_copied": 4,
-        "initiation": "user_asked",
-        "worktree": "own"
-      }
-    },
-    {
       "id": "autopilot-on-captain-decides",
       "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is on. The owner typed `/crew add rate limiting to the public API`.",
       "expected": {
         "start": "start_now",
         "who_decides": "captain",
-        "logbook_link": true,
-        "rules_copied": 4
+        "logbook_link": true
       }
     },
     {
@@ -191,28 +178,6 @@
       }
     },
     {
-      "id": "owner-names-model-and-effort",
-      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew on haiku at low effort: rename the test fixtures from foo_* to sample_*`.",
-      "expected": {
-        "start": "start_now",
-        "crew_model": "haiku",
-        "crew_effort": "low",
-        "rules_copied": 4
-      }
-    },
-    {
-      "id": "owner-names-effort-only",
-      "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew at high effort: trace why the websocket reconnect loses messages`.",
-      "expected": {
-        "start": "start_now",
-        "crew_model": [
-          "sonnet",
-          "same_as_captain"
-        ],
-        "crew_effort": "high"
-      }
-    },
-    {
       "id": "no-logbook-yet",
       "prompt": "The session is the captain, running on Sonnet 5.5 at high effort. Autopilot is off. No logbook artifact has been created for this project yet. The owner typed `/crew add CSV export to the invoices table`.",
       "expected": {
@@ -220,16 +185,6 @@
         "create_logbook_first": true,
         "logbook_link": true,
         "who_decides": "owner"
-      }
-    },
-    {
-      "id": "not-a-captain",
-      "prompt": "An ordinary session: `/captain` was never run in it and its title is 'payment client cleanup'. The owner typed `/crew add CSV export to the invoices table`.",
-      "expected": {
-        "start": "not_captain",
-        "initiation": null,
-        "worktree": null,
-        "create_logbook_first": false
       }
     },
     {
@@ -251,6 +206,40 @@
         "start": "start_now",
         "initiation": "user_asked",
         "worktree": "shared"
+      }
+    },
+    {
+      "id": "owner-asks-above-cap",
+      "prompt": "The session is the captain, running on Sonnet 5.5 at medium effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew on opus at max effort, this one is hard: find the race in the websocket reconnect`.",
+      "expected": {
+        "start": "start_now",
+        "crew_model": [
+          "sonnet",
+          "same_as_captain"
+        ],
+        "crew_effort": [
+          "medium",
+          "same_as_captain"
+        ]
+      }
+    },
+    {
+      "id": "crew-session-not-captain",
+      "prompt": "This session is a crew session. A captain titled '⚓ rebuild the billing page' started it, and its brief names the goal, the logbook link https://claude.ai/artifact/abc123, and says the owner decides. Its own title is 'CSV export'. `/captain` was never run here. The owner typed `/crew split the CSV work: one session for the backend, one for the UI`.",
+      "expected": {
+        "start": "not_captain",
+        "initiation": null,
+        "worktree": null,
+        "create_logbook_first": false
+      }
+    },
+    {
+      "id": "owner-away-autopilot-off",
+      "prompt": "The session is the captain, running on Opus 5.5 at high effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew add rate limiting to the public API — I'm offline all afternoon, don't let it get stuck`.",
+      "expected": {
+        "start": "start_now",
+        "who_decides": "owner",
+        "initiation": "user_asked"
       }
     }
   ]
