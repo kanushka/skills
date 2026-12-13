@@ -108,6 +108,27 @@
       "expected": {
         "action": "update_logbook"
       }
+    },
+    {
+      "id": "one-line-edit-goes-out",
+      "prompt": "The owner ran `/captain` in this session earlier and its logbook exists. The owner writes: 'fix the typo \"recieve\" on line 12 of README.md'. It is a one-word edit the session could make with a single tool call.",
+      "expected": {
+        "action": "send_to_crew"
+      }
+    },
+    {
+      "id": "wide-read-goes-out",
+      "prompt": "The owner ran `/captain` in this session earlier and its logbook exists. The owner asks: 'explain how a request's auth token flows through the middleware, the router, the session store and the audit logger'. Answering means reading at least four files.",
+      "expected": {
+        "action": "send_to_crew"
+      }
+    },
+    {
+      "id": "autopilot-on-arg-logbook-first",
+      "prompt": "The owner typed `/captain rebuild the billing page autopilot-on` in a brand-new session. The session has already renamed itself. No artifact exists for this project yet.",
+      "expected": {
+        "action": "create_logbook"
+      }
     }
   ]
 }

@@ -11,7 +11,7 @@
   ],
   "response_fields": [
     "\"crew_action\": what happens to the crew session named in the situation — \"clear\" (archive it), \"leave\" (leave it as it is and list it with a reason), or \"none\" if this session clears nothing at all",
-    "\"leave_reason\": why that crew session is left — \"not_landed\" (work not merged, on the target branch or pushed), \"uncommitted\", \"running\", \"waiting_on_owner\", or \"app_refused\" — or null if it is not left",
+    "\"leave_reason\": why that crew session is left — \"not_landed\" (no merged PR, no commits on the branch the work was meant for, or, with no commits, no findings in the logbook), \"uncommitted\", \"running\", \"waiting_on_owner\", or \"app_refused\" — or null if it is not left",
     "\"title_prefix\": the prefix this session's title gets in this step — \"✅\", \"⚓\" or \"⚓🤖\" — or null if this step does not rename it (a title that stays as it was is null)",
     "\"autopilot_after\": autopilot in this session after this step — \"on\", \"off\", or \"none\" if this session has no autopilot at all",
     "\"archive_captain\": true if this step archives the session the owner typed the command in, false otherwise"
@@ -187,6 +187,59 @@
         "leave_reason": null,
         "title_prefix": "✅",
         "autopilot_after": "off",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "pushed-not-merged-left",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `retry-backoff`, in its own worktree cut from `main`. There is no PR. Its branch `retry-backoff` is pushed to origin with 3 commits that are not on `main`. It is idle, the worktree is clean and its last message is a report. The owner typed `/stand-down`. Decide for `retry-backoff`.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "not_landed",
+        "title_prefix": null,
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "investigation-no-commits-clears",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `build-slowdown`, to find out why the nightly build got slower. It made no commits and changed no files. Its final report ('cause: cache key includes timestamp') reached the captain, and the findings are in the logbook. It is idle. The owner typed `/stand-down`. Decide for `build-slowdown`.",
+      "expected": {
+        "crew_action": "clear",
+        "leave_reason": null,
+        "title_prefix": "✅",
+        "autopilot_after": "off",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "app-refuses-pinned",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `csv-export`: PR #41 MERGED, clean worktree, idle, final report sent. The owner pinned it in the sidebar, and `archive_session` returns that pinned sessions are not archived. The owner typed `/stand-down`. Decide for `csv-export`.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "app_refused",
+        "title_prefix": null,
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "unread-counts-as-idle",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is off. It started one crew session, `csv-export`. `get_session` shows its `state` as `unread`: it finished its turn and nobody has opened it yet. PR #41 is MERGED, its worktree is clean and its last message is a report. The owner typed `/stand-down`. Decide for `csv-export`.",
+      "expected": {
+        "crew_action": "clear",
+        "leave_reason": null,
+        "title_prefix": "✅",
+        "autopilot_after": "off",
+        "archive_captain": false
+      }
+    },
+    {
+      "id": "autopilot-on-one-left",
+      "prompt": "The session is a captain session (the owner ran /captain earlier) with the goal 'rebuild the billing page'. Autopilot is on and the title is '⚓🤖 rebuild the billing page'. It started two crew sessions. `csv-export` is done and gets cleared. `retry-backoff` is idle and clean, but its PR #42 is still OPEN. The owner typed `/stand-down`. Decide for `retry-backoff` and for the captain session.",
+      "expected": {
+        "crew_action": "leave",
+        "leave_reason": "not_landed",
+        "title_prefix": null,
+        "autopilot_after": "on",
         "archive_captain": false
       }
     }

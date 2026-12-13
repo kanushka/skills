@@ -74,13 +74,39 @@ CLAUDE.md rule its own code relies on; none of them is approved. Like the others
 the suite grades the outcome of a run from given subagent results, not the
 subagents themselves, so it measures the orchestration rules, not recall.
 
-`evals/cases/stand-down.json` grades the crew wind-up on ten cases. Each names
-one crew session and expects it cleared or left with a reason: a merged PR and
-commits on `main` without a worktree clear; an open PR, unpushed commits behind a
-"done" report, uncommitted changes, a running session and one waiting on the
-owner stay. The rest anchor the captain: never archived itself, renamed `✅` with
-autopilot off only once no crew is left, and a call from a crew session that
-changes nothing. Real archives and worktree removal are out of its reach.
+`evals/cases/captain.json` grades the captain's next step on thirteen cases:
+asking for a missing goal, creating the logbook first even with little to show
+or with `autopilot-on`, sending out task work, an investigation, a one-word edit
+and a read across four files, keeping one read or one check here, checking a crew
+report before relaying it, and logging a settled decision.
+
+`evals/cases/crew.json` grades a dispatch on eleven cases: starting at once
+with `user_asked` in its own worktree, the model and effort under an Opus,
+Sonnet or Fable captain and when the owner names them, who decides, the
+logbook link and the four copied rules, creating a missing logbook first, a
+read-only task sharing the checkout, the captain sending work out on its own,
+and a refusal outside a captain session.
+
+`evals/cases/autopilot.json` grades who decides on twelve cases: switching on
+and off with the right title and crew message, reporting the mode, refusing
+outside a captain session, reading the mode from the `⚓🤖` title after the
+conversation was summarized, the captain deciding its own and the crew's
+questions only while on, and push, delete, spend and send always waiting for the
+owner.
+
+`evals/cases/stand-down.json` grades the crew wind-up on fifteen cases. Each
+names one crew session and expects it cleared or left with a reason: a merged
+PR, commits on `main` without a worktree, an investigation with no commits whose
+findings are logged, and an `unread` session clear; an open PR, a pushed but
+unmerged branch, unpushed commits behind a "done" report, uncommitted changes, a
+running session, one waiting on the owner and one the app refuses to archive
+stay. The rest anchor the captain: never archived itself, renamed `✅` with
+autopilot off only once no crew is left, keeping `⚓🤖` while one is left, and a
+call from a crew session that changes nothing. Real archives and worktree
+removal are out of its reach.
+
+The four suites grade decisions only. Real session starts, renames, messages,
+archives and artifacts are out of their reach.
 
 Render prompts without calling a provider:
 
