@@ -7,7 +7,7 @@ on:
         description: Suite to run
         type: choice
         default: all
-        options: [all, lgtm-ish, babysit-pr, pick-claude-crew, pick-claude-crew-opus, pick-crew]
+        options: [all, lgtm-ish, babysit-pr, pick-claude-crew, pick-claude-crew-opus, pick-crew, captain, crew, autopilot, stand-down]
       mode:
         description: With the skill, or the no-skill control baseline
         type: choice

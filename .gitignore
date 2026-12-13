@@ -3,6 +3,8 @@
 __pycache__/
 *.py[cod]
 evals/results/
+benchmarks/results/
+.claude/
 
 # Local-only planning and agent state
 docs/plans/
