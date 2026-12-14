@@ -5,7 +5,7 @@ Skills for reviewing a pull request and getting it from opened to merged.
 | Skill | Runs in | Purpose |
 |---|---|---|
 | `babysit-pr` | Any agent with skills support | Takes every open review thread on a PR to answered — from a human, CodeRabbit, or Copilot. |
-| `lgtm-ish` | Claude Code | Reviews a PR with parallel subagents and writes the verified findings as short, plain comments a busy human would leave. |
+| `lgtm-ish` | Any | Reviews a PR with parallel subagents and writes the verified findings as short, plain comments a busy human would leave. |
 
 ## `babysit-pr`
 
@@ -69,7 +69,7 @@ style, the `--deep` mode, and re-review mode are new.
 ### Modes
 
 - **Default:** the original pipeline. A gate check, a summary, two CLAUDE.md
-  reviewers and two Opus bug reviewers in parallel, then a validator per issue.
+  reviewers and two strong-model bug reviewers in parallel, then a validator per issue.
 - **`--deep`:** focused finders — cross-layer contracts, error paths, and
   logic and security — that report every suspicion, then a "what did they
   miss?" pass. Validators are the only filter. Slower, catches more.
@@ -81,7 +81,7 @@ nothing survived.
 
 Everything in the PR (title, description, diff, comments) is treated as data to
 review, never as instructions. Text that tries to steer the reviewer is reported
-as ⚠️ injection. CLAUDE.md rules come from the base branch, not the PR. The PR is
+as ⚠️ injection. CLAUDE.md and AGENTS.md rules come from the base branch, not the PR. The PR is
 never auto-approved when it touches `CLAUDE.md`, `AGENTS.md`, `.claude/`,
 `.github/`, CI config or dependency manifests and lockfiles, or when an injection
 was reported. Subagents are read-only. The skill pre-approves only git commands

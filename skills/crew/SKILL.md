@@ -18,7 +18,7 @@ Start without asking, whether the owner typed this or the captain is sending wor
 - `initiation: "user_asked"`. `offer` and `own_initiative` wait on a card nobody clicks.
 - `context: "fresh"`, the brief as `prompt`, the goal and decisions so far as `background`.
 - `use_worktree: true`, so crews never share a checkout; `false` only for read-only work.
-- `model`: if the captain runs on the strongest model `start_session` offers, the next strongest; else leave it out. `effort: "medium"`, or the captain's if lower. A model or effort the owner names in the task wins. The app caps both at the captain's own, so never ask higher.
+- `model`: if the captain runs on the strongest model `start_session` offers, the next strongest; else, or if you can't tell, leave it out. `effort: "medium"`, or the captain's if lower. A model or effort the owner names in the task wins. The app caps both at the captain's own, so never ask higher.
 
 Then read the crew's model and effort with `get_session` and tell the owner if they differ from what was asked.
 
