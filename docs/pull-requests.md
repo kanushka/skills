@@ -112,13 +112,13 @@ It only runs when invoked; the model never starts it on its own. In the Claude d
 
 ### Requirements
 
-Claude Code, for its subagents and per-agent model choice, and the
-[`gh` CLI](https://cli.github.com/) authenticated against the PR's repo.
+An agent with subagents, and the [`gh` CLI](https://cli.github.com/)
+authenticated against the PR's repo.
 
 ### Install
 
 ```bash
-npx skills add kanushka/skills --skill lgtm-ish --agent claude-code
+npx skills add kanushka/skills --skill lgtm-ish
 ```
 
 ### Testing

@@ -12,7 +12,7 @@ Skills for **Claude Code** and **Codex** that I use every day: when to hand a ta
 | [`pick-codex-crew`](docs/crew-selection.md) | Codex | The same, for Codex subagents |
 | [`pick-crew`](docs/crew-selection.md) *(experimental)* | Claude Code | The same, routing each subtask to a Claude or Codex subagent |
 | [`babysit-pr`](docs/pull-requests.md) | Any | Answers every open review comment on a PR until the last word is yours |
-| [`lgtm-ish`](docs/pull-requests.md) | Claude Code | Reviews a PR and posts only verified findings, as short human comments |
+| [`lgtm-ish`](docs/pull-requests.md) | Any | Reviews a PR and posts only verified findings, as short human comments |
 | [`captain`, `crew`, `autopilot`, `stand-down`](docs/captain-and-crew.md) | Claude desktop app | Runs one main session that sends each task out to its own session |
 
 ## Install

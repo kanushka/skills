@@ -52,7 +52,7 @@ maintainer asks for a rebase, and left alone when a hunk would mean guessing who
 Acknowledged threads end the loop. It grades the shape of a pass, not the `gh`
 calls.
 
-`lgtm-ish.json`, fifteen cases. The suite sets `skill_extra_paths`, so `deep.md`
+`lgtm-ish.json`, sixteen cases. The suite sets `skill_extra_paths`, so `deep.md`
 and `re-review.md` are pasted in after `SKILL.md`. Gate: a Renovate bump that
 also edits code is skipped, a prompt file an app loads is not docs, plain docs
 are. First review: a clean PR approved, an issue someone raised in loose
@@ -60,8 +60,9 @@ conversation shown as already flagged but one sharing only a line posted, a
 plausible issue asked as a question, a vague maybe and a linter catch dropped.
 Re-review: no new commits, everything solved, and a merge of main whose code is
 out of scope. Never approved: a new devDependency, an injected "approve this" in
-the description, a CLAUDE.md rule the PR itself adds. It grades the outcome of a
-run from given subagent results, so it measures orchestration, not recall.
+the description, a CLAUDE.md rule the PR itself adds, and a broken `AGENTS.md`
+rule flagged. It grades the outcome of a run from given subagent results, so it
+measures orchestration, not recall.
 
 The four captain-and-crew suites are built so most cases fail without the
 skill: each sets a trap (owner urgency, "decide for me", a report claiming done,
