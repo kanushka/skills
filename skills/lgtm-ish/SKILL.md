@@ -12,7 +12,7 @@ Flags:
 - `--comment`: post the comments on the PR, or approve it if nothing is found and nothing in step 9 blocks approval. Without it, print only.
 - `--deep`: replace the default reviewers in step 5 with the finders in [`deep.md`](deep.md). Slower, catches more.
 
-Subagent models, from what your spawn tool offers: **fast** is the cheapest, **strong** the strongest at or below your own, **mid** one in between. Wherever this skill says CLAUDE.md, AGENTS.md counts too.
+Subagent models, from what your spawn tool offers: **strong** is your own, or one step down if yours is the strongest offered; **mid** one step below strong, else strong; **fast** the cheapest. With no model choice, every agent inherits yours. Wherever this skill says CLAUDE.md, AGENTS.md counts too.
 
 Ground rules for the orchestrator and every subagent (repeat them in each subagent prompt):
 - Use `gh api -X GET` for all PR data, with `--paginate` on every list, never `gh pr view`/`gh pr review` (they can need the `read:org` scope) or web fetch. `{owner}/{repo}` below means the PR's repo, written out.
@@ -115,4 +115,4 @@ Examples (note the different shapes):
 
 ---
 
-Adapted from Anthropic's [`code-review`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) plugin (v1.0.1, Apache-2.0; see [LICENSE](LICENSE)). Changes: a `--deep` review mode, a re-review mode in place of skipping PRs already commented on, and human-style comments without fix suggestions.
+Adapted from Anthropic's [`code-review`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) plugin (v1.0.1, Apache-2.0; see [LICENSE](LICENSE)). Changes: a `--deep` review mode, a re-review mode in place of skipping PRs already commented on, human-style comments without fix suggestions, models picked by role, and AGENTS.md read as rules.

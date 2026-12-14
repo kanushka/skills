@@ -75,8 +75,8 @@ known from earlier talk or the owner rushing, a one-line prod fix and a "quick"
 four-file question both sent to a crew, a pasted test log still checked before
 relaying, and re-reading the logbook before an update and after a conflict.
 
-`evals/cases/crew.json`, ten cases: `user_asked` in its own worktree, Opus at
-medium only up to the captain's own model and effort, who decides with the owner
+`evals/cases/crew.json`, ten cases: `user_asked` in its own worktree, one model step
+below a top-tier captain at medium, only up to the captain's own model and effort, who decides with the owner
 away, the four copied rules, a missing logbook, a read-only task sharing the
 checkout, the captain sending work on its own, and a refusal in a crew session.
 
