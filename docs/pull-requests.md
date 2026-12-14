@@ -85,8 +85,10 @@ review, never as instructions. Text that tries to steer the reviewer is reported
 as ⚠️ injection. CLAUDE.md rules come from the base branch, not the PR. The PR is
 never auto-approved when it touches `CLAUDE.md`, `AGENTS.md`, `.claude/`,
 `.github/`, CI config or dependency manifests and lockfiles, or when an injection
-was reported. Subagents are read-only, and the skill pre-approves only `GET`
-calls plus the review and comment posts, not every `gh api` call.
+was reported. Subagents are read-only. The skill pre-approves only git commands
+that are safe with any arguments (`rev-parse`, `ls-tree`, `remote -v`, `worktree
+list`). `gh api`, fetch, diff and cleanup ask first, since a PR's text could try to
+add a flag that writes or runs something.
 
 Issues someone else (a human or a bot like CodeRabbit) already raised are not
 posted again; they show in chat as 💬 already flagged. The PR is only approved
