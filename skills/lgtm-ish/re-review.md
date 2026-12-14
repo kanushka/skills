@@ -16,7 +16,7 @@ The user has reviewed this PR before. This run reviews only what changed since, 
 
 ## Earlier comments
 
-In parallel with step 5, launch one opus agent per earlier thread. It reads the comment, the replies and the current code at head, and returns, with a one-line reason:
+In parallel with step 5, launch one strong agent per earlier thread. It reads the comment, the replies and the current code at head, and returns, with a one-line reason:
 - `solved`: the code now fixes it, or a reply shows it isn't a problem and the user agreed;
 - `open`: otherwise.
 

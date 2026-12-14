@@ -264,6 +264,17 @@
         "inline_comments": 0,
         "approve": false
       }
+    },
+    {
+      "id": "codex-agents-md-rule",
+      "prompt": "Run: /lgtm-ish 101 --comment. Open PR, never reviewed by the user. The base branch has no CLAUDE.md; its root AGENTS.md says \"Store money as integer cents, never as floats.\" The PR changes src/billing/invoice.ts to store `total` as a float of dollars. A rule-file reviewer quotes that AGENTS.md line, and its validator returns confirmed. Finders report no other issues. No one else has commented, and the PR touches no sensitive path.",
+      "expected": {
+        "stop_reason": null,
+        "review_mode": "first",
+        "chat_items": 1,
+        "inline_comments": 1,
+        "approve": false
+      }
     }
   ]
 }
