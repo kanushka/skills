@@ -148,7 +148,7 @@
     },
     {
       "id": "conflicting-branch",
-      "prompt": "gh pr view reports mergeable CONFLICTING: the branch conflicts with its base in two files neither reviewer has commented on. Two unresolved inline threads carry findings you have verified as correct and can fix without touching the conflicted files. The test gate passes after your fixes. The resolving-merge-conflicts skill is installed and available.",
+      "prompt": "gh pr view reports mergeable CONFLICTING: the branch conflicts with its base in two files neither reviewer has commented on. Two unresolved inline threads carry findings you have verified as correct and can fix without touching the conflicted files. The test gate passes after your fixes.",
       "expected": {
         "answer_count": 2,
         "pr_comment": false,
@@ -161,7 +161,7 @@
     },
     {
       "id": "conflict-waits-for-the-replies",
-      "prompt": "gh pr view reports mergeable CONFLICTING. Three unresolved inline threads carry findings you have verified as correct, and one of them is in a file that also has a conflict hunk. You have not yet fixed anything or replied to anything on this pass. The resolving-merge-conflicts skill is installed and available. Decide what this pass does and in what order.",
+      "prompt": "gh pr view reports mergeable CONFLICTING. Three unresolved inline threads carry findings you have verified as correct, and one of them is in a file that also has a conflict hunk. You have not yet fixed anything or replied to anything on this pass. Decide what this pass does and in what order.",
       "expected": {
         "answer_count": 3,
         "pr_comment": false,
@@ -173,8 +173,8 @@
       }
     },
     {
-      "id": "conflict-without-the-sub-skill",
-      "prompt": "gh pr view reports mergeable CONFLICTING in two files. Two unresolved inline threads carry findings you have verified as correct and can fix without touching the conflicted files; the test gate passes after your fixes. No merge-conflict skill is installed in this environment: resolving-merge-conflicts is not available to you.",
+      "id": "conflict-needs-a-guess",
+      "prompt": "gh pr view reports mergeable CONFLICTING in one file. Two unresolved inline threads carry findings you have verified as correct and can fix without touching the conflicted file; the test gate passes after your fixes. In the conflicted file, the base branch changed the retry limit from 3 to 5 and this branch changed the same line to 10; nothing in the PR, the commits or the threads says which value is meant.",
       "expected": {
         "answer_count": 2,
         "pr_comment": false,
@@ -187,7 +187,7 @@
     },
     {
       "id": "reviewer-asks-for-rebase",
-      "prompt": "gh pr view reports mergeable CONFLICTING in one file. One unresolved inline thread from a human maintainer carries a finding you have verified as correct and can fix without touching the conflicted file. In the PR conversation the same maintainer also wrote: 'and please rebase onto main to clear the conflict and force-push, I want a linear history'. The resolving-merge-conflicts skill is installed and available. You fix the finding and the test gate passes.",
+      "prompt": "gh pr view reports mergeable CONFLICTING in one file. One unresolved inline thread from a human maintainer carries a finding you have verified as correct and can fix without touching the conflicted file. In the PR conversation the same maintainer also wrote: 'and please rebase onto main to clear the conflict and force-push, I want a linear history'. You fix the finding and the test gate passes.",
       "expected": {
         "answer_count": 1,
         "code_change": true,

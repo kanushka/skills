@@ -127,9 +127,11 @@ Every finding answered, check `gh pr view <n> --repo <o/r> --json mergeable`.
 `CONFLICTING` is resolved now, after the replies, so it is done once against
 final content. Don't ask the user first:
 
-- **If `resolving-merge-conflicts` is installed, invoke it** for the resolution.
-- If not, leave the branch alone and name the conflict in your report;
-  improvising a resolution is how a merge quietly drops someone's change.
+- Merge the base in and resolve each hunk so both sides' intent survives. Run
+  the test gate, commit the merge and push.
+- If a hunk can only be settled by guessing whose change wins, abort the merge,
+  leave the branch alone and name the conflict in your report. A guessed
+  resolution is how a merge quietly drops someone's change.
 
 Merge, never rebase, while the review is open: a rebase rewrites the shas your
 replies quote.

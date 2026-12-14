@@ -47,7 +47,7 @@ npx skills add kanushka/skills \
   --global
 ```
 
-See the [root README](../README.md#install) for what `--global` and `--yes` do, and for manual copying from a clone.
+See the [root README](../README.md#install) for what `--global` and `--yes` do.
 
 ## Requirements for `pick-crew`
 

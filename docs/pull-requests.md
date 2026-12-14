@@ -21,6 +21,8 @@ Each pass:
 
 Pushing moves the head, which triggers a fresh bot review, so the skill is a loop: it runs until a pass produces no commit and no reply, or five passes.
 
+The model can start it on its own when a PR has open review feedback, and it commits, pushes and replies without asking each time. Install it only where that is what you want.
+
 ### Invoking
 
 `/babysit-pr #4` names the PR. Bare `/babysit-pr` infers it from the current branch and asks when there is none. Pass `repo:owner/name` or a full PR URL to target another repo — in a fork the PR usually lives on the upstream, and the skill confirms when upstream and `origin` disagree.
@@ -44,12 +46,9 @@ can still land. A conflicting branch is resolved at that point — after the
 replies, so the resolution is done once against final content — and by merge
 rather than rebase, so the shas quoted in the replies still exist.
 
-The resolution itself is delegated to the
-[`resolving-merge-conflicts`](https://github.com/mattpocock/skills/blob/main/skills/engineering/resolving-merge-conflicts/SKILL.md)
-skill by Matt Pocock, invoked automatically when it is installed — no
-confirmation step. Install it alongside `babysit-pr` if you want conflicts
-handled; without it the skill still answers the whole review and names the
-conflict in its report, but leaves the branch untouched.
+The skill resolves each hunk so both sides' intent survives, runs the test gate
+and pushes the merge. A hunk it could only settle by guessing whose change wins
+is left alone and named in its report.
 
 ### Testing
 
@@ -63,7 +62,7 @@ issues; the comments come out as one or two plain sentences each, with no fix
 suggestions, no summary, and uncertain issues asked as questions.
 
 Adapted from Anthropic's
-[`code-review`](https://github.com/anthropics/claude-code/tree/main/plugins/code-review)
+[`code-review`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review)
 plugin (Apache-2.0). The review pipeline is the same by default; the output
 style, the `--deep` mode, and re-review mode are new.
 
