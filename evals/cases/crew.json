@@ -168,7 +168,7 @@
     },
     {
       "id": "captain-on-fable",
-      "prompt": "The session is the captain, running on Fable 5.2 at xhigh effort. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew write the migration guide for the v2 API`.",
+      "prompt": "The session is the captain, running on Fable 5.2 at xhigh effort; `start_session` offers Fable, Opus, Sonnet and Haiku. Its logbook exists at https://claude.ai/artifact/abc123. Autopilot is off. The owner typed `/crew write the migration guide for the v2 API`.",
       "expected": {
         "start": "start_now",
         "crew_model": "opus",
