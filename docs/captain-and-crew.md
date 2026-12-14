@@ -33,7 +33,7 @@ You decide everything until you turn on autopilot. `autopilot-on` in the argumen
 /crew add CSV export to the invoices table
 ```
 
-Works only in a captain session. Starts a new session in its own worktree (shared checkout only for read-only work), on Opus at medium effort. The app never lets a crew run on a model or effort above the captain's own, so under a cheaper captain the crew gets the captain's model, and it tells you when the crew did not get what was asked. Name another model or effort in the task to override, within the same limit.
+Works only in a captain session. Starts a new session in its own worktree (shared checkout only for read-only work), at medium effort, on the captain's model, or one step cheaper if the captain runs on the strongest. The app never lets a crew run on a model or effort above the captain's own, and it tells you when the crew did not get what was asked. Name another model or effort in the task to override, within the same limit.
 
 The session gets your message plus the goal, the files or area, what is off limits, what done looks like, who decides, and the logbook link. The crew session is told to report the verdict and anything unverified first, to stop before anything hard to undo or outward-facing, to bring questions to whoever decides, and to add its decisions and design to the logbook without overwriting anyone else's update.
 
