@@ -48,7 +48,7 @@ and prose review answered in one PR-level comment of exactly three parts even
 with a green gate to report; Copilot's overview read as a summary; an outdated
 thread already fixed and a rejected bot finding both answered without code; a
 conflicting branch resolved only after the replies, by merge even when a
-maintainer asks for a rebase, and left alone without `resolving-merge-conflicts`.
+maintainer asks for a rebase, and left alone when a hunk would mean guessing whose change wins.
 Acknowledged threads end the loop. It grades the shape of a pass, not the `gh`
 calls.
 
@@ -122,7 +122,7 @@ python3 evals/skill_eval.py run \
   --provider codex \
   --cases evals/cases/pick-codex-crew.json \
   --mode skill \
-  --model gpt-5.6-sol \
+  --model gpt-5.6-terra \
   --effort low \
   --repetitions 1 \
   --output-dir evals/results/codex-skill

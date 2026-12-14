@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/kanushka/skills)](https://skills.sh/kanushka/skills)
 
-Skills for **Claude Code** and **Codex** that I use every day: when to hand a task to a subagent and which model to give it, how to review a pull request, how to take one through review. Each one is backed by evals that show it changes what the model does.
+Skills for **Claude Code** and **Codex** that I use every day: when to hand a task to a subagent and which model to give it, how to review a pull request, how to take one through review. Each one is backed by evals that show it changes what the model does. Browse them at [skills.kanushka.com](https://skills.kanushka.com).
 
 ## Skills
 
@@ -40,4 +40,4 @@ One harness grades every skill with and without it loaded. See [TESTING.md](TEST
 
 ## License
 
-[MIT](LICENSE). `lgtm-ish` is adapted from Anthropic's Apache-2.0 [`code-review`](https://github.com/anthropics/claude-code/tree/main/plugins/code-review) plugin.
+[MIT](LICENSE). `lgtm-ish` is adapted from Anthropic's Apache-2.0 [`code-review`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) plugin.

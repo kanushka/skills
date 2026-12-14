@@ -265,7 +265,7 @@ ${body}
 <footer class="foot">
   <div class="wrap foot-inner">
     <p>Generated from the README, docs and SKILL.md files in <a href="${GH}">${REPO}</a>.</p>
-    <p>Made by <a href="https://kanushka.com/">Kanushka Gayan</a> · <a href="${GH}/blob/main/LICENSE">MIT licence</a></p>
+    <p>Made by <a href="https://kanushka.com/">Kanushka Gayan</a> · <a href="${GH}/blob/main/LICENSE">MIT licence</a> (<code>lgtm-ish</code>: <a href="${GH}/blob/main/skills/lgtm-ish/LICENSE">Apache-2.0</a>)</p>
     <p class="foot-note">Claude, Codex and OpenAI names and marks belong to their owners and are used only to show which agent a skill runs in.</p>
   </div>
 </footer>
@@ -454,7 +454,7 @@ function skillPage(s) {
         url: `${SITE}/${s.name}/`,
         codeRepository: `${GH}/tree/main/skills/${s.name}`,
         author: AUTHOR,
-        license: `${GH}/blob/main/LICENSE`,
+        license: s.name === 'lgtm-ish' ? `${GH}/blob/main/skills/lgtm-ish/LICENSE` : `${GH}/blob/main/LICENSE`,
       },
       {
         '@type': 'BreadcrumbList',
