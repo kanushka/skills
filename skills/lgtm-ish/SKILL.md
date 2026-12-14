@@ -3,7 +3,7 @@ name: lgtm-ish
 description: Review a GitHub PR with parallel subagents and post only verified, high-signal findings as short, plain inline comments.
 argument-hint: <PR number or URL> [--comment] [--deep]
 disable-model-invocation: true
-allowed-tools: Bash(git rev-parse *), Bash(git remote -v), Bash(git fetch *), Bash(git show *), Bash(git diff *), Bash(git log *), Bash(git ls-tree *), Bash(git worktree add *), Bash(git worktree list *), Bash(git worktree remove *), Bash(git branch -D lgtm-ish/*), mcp__github_inline_comment__create_inline_comment, mcp__ccd_session_mgmt__set_session_title, mcp__claude-code-remote__set_session_title
+allowed-tools: Bash(git rev-parse *), Bash(git remote -v), Bash(git ls-tree *), Bash(git worktree list *), mcp__github_inline_comment__create_inline_comment, mcp__ccd_session_mgmt__set_session_title, mcp__claude-code-remote__set_session_title
 ---
 
 Review the pull request: $ARGUMENTS
